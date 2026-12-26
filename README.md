@@ -6,6 +6,12 @@ UK take-home pay calculator. A static site: no server code and no outside reques
 - `npm run build` writes the finished site to `dist/`
 - `npm test` checks the tax sums
 
+## Going live
+
+Live test site: https://salary-after-tax-mu.vercel.app
+
+Every push to `main` goes live on Vercel by itself. The tax tests run first, and a failed test stops the update.
+
 ## Where things are
 
 - `src/lib/rates.js`: every tax rate. Change rates only here.
