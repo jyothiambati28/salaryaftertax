@@ -24,13 +24,13 @@
 <label>Overtime<br>rate<select id="otr"><option value="1">Normal</option><option value="1.5" selected>1.5 times</option><option value="2">2 times</option></select></label></div></div></details>
 <details class="ex" name="ex"><summary>Tax code<span id="s-code"></span></summary>
 <div class="f">
-<label>Code on your payslip<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1257L"></label><small id="ce">Leave it empty if you are not sure.</small></div></details>
-<details class="ex" name="ex" id="oth"><summary>Other<span id="s-oth"></span></summary>
+<label>Code on your payslip<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1257L"></label><small id="ce" aria-live="polite">Leave it empty if you are not sure.</small></div></details>
+<details class="ex" name="ex" id="oth"><summary>Hours, benefits and more<span id="s-oth"></span></summary>
 <div class="f">
 <label>Hours a week<input id="hrs" inputmode="decimal" value="37.5"></label>
 <div class="pair">
-<label>Taxed perks, £ a year<input id="ben" inputmode="decimal" placeholder="Company car"></label>
-<label>Other cuts, £ a month<input id="ded" inputmode="decimal" placeholder="Union fees"></label></div>
+<label>Taxed benefits, £ a year<input id="ben" inputmode="decimal" placeholder="e.g. car"></label>
+<label>Other deductions, £ a month<input id="ded" inputmode="decimal" placeholder="e.g. union"></label></div>
 <label class="ck"><input type="checkbox" id="noni">Over State Pension age, no National Insurance</label>
 <label class="ck"><input type="checkbox" id="blind">Blind Person's Allowance</label></div></details>
 </div>

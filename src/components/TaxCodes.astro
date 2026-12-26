@@ -1,8 +1,8 @@
 ---
 import { pounds as G, pay as C } from '../lib/views.js';
 const monthly = (g, x) => G(C(g, x).net / 12);
-const K=[['1257L','Normal','ok','The usual code. Your first £12,570 is tax-free.','1257L'],['BR','Second job','warn','No tax-free pay here. All of it is taxed at 20%.','BR'],['0T','No allowance','warn','No tax-free pay, but the normal bands still apply.','0T'],['K100','Owes extra','bad','Adds to the pay you are taxed on, often for a company car or old tax.','K100'],['M1 W1 X','Emergency','warn','Each payday is taxed alone. Earlier months are ignored until it is fixed.','']];
-const html = K.map(([c,h,k,p,g])=>`<div class="c cd"><div class="tag">${c}</div><span class="chip ${k}">${h}</span><p>${p}</p>${g?`<p>£35,000 gives <b>${monthly(35000,{code:g})}</b> a month.</p><button class="lk" type="button" data-c="${g}">Try ${g} ↑</button>`:'<p>These letters come after a code, like <b>1257L M1</b>.</p>'}</div>`).join('');
+const K=[['1257L','Normal','ok','The usual code. Your first £12,570 is tax-free.','1257L'],['BR','Second job','warn','No tax-free pay here. All of it is taxed at 20%.','BR'],['0T','No tax-free pay','warn','All your pay is taxed, at 20%, 40% and 45% as it rises.','0T'],['K100','Extra tax','bad','Adds to the pay you are taxed on, often for a company car or old tax.','K100'],['M1 W1 X','Emergency','warn','Each payday is taxed alone. Earlier months are ignored until it is fixed.','']];
+const html = K.map(([c,h,k,p,g])=>`<div class="c cd"><div class="tag">${c}</div><span class="chip ${k}">${h}</span><p>${p}</p>${g?`<p>£35,000 gives <b>${monthly(35000,{code:g})}</b> a month in 2026/27.</p><button class="lk" type="button" data-c="${g}">Try ${g} ↑</button>`:'<p>These letters come after a code, like <b>1257L M1</b>.</p>'}</div>`).join('');
 ---
 <section class="gap" id="codes">
 <h2 class="st">What does your tax code mean?</h2>

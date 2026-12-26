@@ -17,10 +17,13 @@ Every push to `main` goes live on Vercel by itself. The tax tests run first, and
 - `src/lib/rates.js`: every tax rate. Change rates only here.
 - `src/lib/calc.js`: the sums. No page code.
 - `src/components/`: one file for each card.
+- `src/styles/global.css`: colours are named at the top, for light and dark. Use the names, never a hex code, or dark mode breaks.
+- `src/pages/about.astro` and `privacy.astro`. Update Privacy before adding analytics or ads.
+- `src/data/site.js`: the public contact email. The Contact us link shows once it is filled in.
 - `src/scripts/`: `tool.js` runs the calculator, `cards.js` updates the other cards.
 
 ## Before launch
 
 - Check `rates.js` and the tax code advice on GOV.UK. The 2027/28 figures are provisional.
-- Add About, Contact and Privacy pages, and a sitemap.
+- Add a contact email and a sitemap.
 - In `src/layouts/Layout.astro`, set `live = true`. Until then search engines are told not to list the site.

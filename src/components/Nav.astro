@@ -1,1 +1,24 @@
-<div class="nav"><i>£</i>Salary after tax<nav aria-label="On this page"><a class="on" href="#calc">Calculator</a><a href="#check">Payslip check</a><a href="#raise">Raise</a><a href="#offer">Job offer</a><a href="#numbers">Tax numbers</a><a href="#table">Pay table</a><a href="#codes">Tax codes</a><a href="#faq">Questions</a></nav></div>
+---
+// p is '' on the calculator page and '/' on the other pages.
+const { p = '' } = Astro.props;
+const L = [['calc','Calculator'],['check','Payslip check'],['raise','Pay raise'],['offer','Job offer'],['numbers','Tax rates'],['table','Pay table'],['codes','Tax codes'],['faq','Questions']];
+---
+<header class="nav" id="nav"><a class="logo" href="/"><i>£</i>Salary after tax</a>
+<nav id="links" aria-label="Main">{L.map(([h, t], i) => <a class={!p && !i ? 'on' : ''} href={`${p}#${h}`}>{t}</a>)}</nav>
+<div class="hb"><button type="button" id="theme" aria-label="Dark mode" aria-pressed="false" title="Light or dark"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg></button>
+<button type="button" id="menu" class="hb-m" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
+<script>
+  const root = document.documentElement, $ = (i) => document.getElementById(i), nav = $('nav'), theme = $('theme'), menu = $('menu');
+  const show = () => theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  theme.onclick = () => {
+    if (root.dataset.theme === 'dark') delete root.dataset.theme; else root.dataset.theme = 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme || 'light'); } catch {}
+    show();
+  };
+  show();
+  const open = (o) => { nav.classList.toggle('open', o); menu.setAttribute('aria-expanded', String(o)); };
+  menu.onclick = () => open(!nav.classList.contains('open'));
+  $('links').onclick = () => open(false);
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) open(false); });
+  nav.addEventListener('focusout', (e) => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) open(false); });
+</script>

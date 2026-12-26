@@ -8,7 +8,8 @@ const $ = (i) => document.getElementById(i),
     return /^\d*\.?\d+$/.test(t) ? +t : NaN;
   },
   n0 = (i) => num($(i).value) || 0;
-let base = 35000,
+let offered = false,
+  base = 35000,
   net = false,
   target = 0,
   region = 'uk',
@@ -16,7 +17,7 @@ let base = 35000,
   touched = false,
   badCode = false;
 const WE =
-  '<p class="t">We test the usual reasons for you:</p><div class="we">' +
+  '<p class="t">We check these common reasons:</p><div class="we">' +
   [
     ['Tax code', 'M4 8h22v14H4zM9 15h6M19 15h2'],
     ['Pension', 'M7 10h16l-2 14H9zM5 10h20M15 3v4'],
@@ -71,25 +72,75 @@ const parts = (r) =>
     ['National Insurance', r.ni, 'ni'],
     ['Pension', r.pension, 'pension'],
     ['Student loan', r.loan, 'loan'],
-    ['Other cuts', r.deductions, 'loan'],
+    ['Other deductions', r.deductions, 'loan'],
   ].filter((p) => p[1] > 0.5 || p[2] === 'tax' || p[2] === 'ni');
+// Show a short message under a box we can't read. Until it is fixed, that box counts as empty.
+const check = (i, msg, good = (v) => v >= 0) => {
+  const e = $(i),
+    bad = !!e.value.trim() && !good(num(e.value)),
+    l = e.closest('label');
+  e.setAttribute('aria-invalid', String(bad));
+  let m = l.querySelector('.er');
+  if (!m && bad) {
+    m = document.createElement('span');
+    m.className = 'er';
+    m.setAttribute('role', 'alert');
+    l.append(m);
+  }
+  if (m) m.textContent = bad ? msg : '';
+};
+const checks = () => {
+  for (const i of ['bonus', 'ot', 'ben', 'ded', 'ov']) check(i, 'Use numbers only.');
+  check('hrs', 'Use 1 to 100 hours. We used 37.5.', (v) => v > 0 && v <= 100);
+  check('op', 'Use 0 to 60.', (v) => v >= 0 && v <= 60);
+};
+let valid = true;
+// A wrong salary fades the old result, so it is never taken for the new one.
+const fail = (t) => {
+  $('er').textContent = t;
+  valid = false;
+  $('out').classList.add('stale');
+  clearSlip();
+  return false;
+};
+function clearSlip() {
+  $('cko').innerHTML = WE;
+  $('ckc').textContent = 'Not checked';
+  $('ckc').className = 'chip';
+}
 function read() {
   const v = num($('pay').value),
     y = Calc.toYearly(v, $('per').value, hrs());
   if (!(y >= 0)) {
-    $('er').textContent = 'Use numbers only, like 35,000.';
-    return false;
+    return fail($('pay').value.trim() ? 'Use numbers only, like 35,000.' : 'Enter your pay to see your take-home.');
   }
   if (y > 5e6) {
-    $('er').textContent = 'That is ' + G(y) + ' a year. Check the amount.';
-    return false;
+    return fail('That is ' + G(y) + ' a year. Check the amount.');
   }
+  valid = true;
+  $('out').classList.remove('stale');
   $('er').textContent = '';
   if (net) target = y;
   else base = y;
   return true;
 }
+// Say it when a typed code overrides another choice on the page.
+const codeNote = (o) => {
+  const c = Calc.parseCode(o.code);
+  if (!c) return 'Leave it empty if you are not sure.';
+  const N = [];
+  if (c.region && c.region !== region)
+    N.push(
+      c.region === 'scotland'
+        ? 'This code starts with S, so Scottish rates are used.'
+        : 'This code has no S, so England, Wales and NI rates are used.',
+    );
+  if (o.blind || o.benefits)
+    N.push("Benefits and Blind Person's Allowance are already inside your code, so they are not counted twice.");
+  return N.join(' ') || 'Your result now uses this code.';
+};
 function draw() {
+  checks();
   if (net)
     base = Math.max(
       0,
@@ -134,11 +185,11 @@ function draw() {
   const C = 2 * Math.PI * 48;
   let at = 0;
   $('dn').innerHTML =
-    '<circle cx="60" cy="60" r="48" fill="none" stroke="#e7ecec" stroke-width="17"/>' +
+    '<circle cx="60" cy="60" r="48" fill="none" stroke="var(--track)" stroke-width="17"/>' +
     [['', Math.max(0, r.net), 'net'], ...P]
       .map((p) => {
         const l = (p[1] / t) * C,
-          s = `<circle cx="60" cy="60" r="48" fill="none" stroke="${p[2] === 'loan' ? '#7b5bd6' : `var(--${p[2]})`}" stroke-width="17" stroke-dasharray="${Math.max(0, l - 1)} ${C}" stroke-dashoffset="${-at}"/>`;
+          s = `<circle cx="60" cy="60" r="48" fill="none" stroke="${p[2] === 'loan' ? 'var(--loan)' : `var(--${p[2]})`}" stroke-width="17" stroke-dasharray="${Math.max(0, l - 1)} ${C}" stroke-dashoffset="${-at}"/>`;
         at += l;
         return s;
       })
@@ -150,7 +201,7 @@ function draw() {
     : 'Take-home pay ' + w + (extra() ? ', on average' : '');
   $('thv').textContent = net ? G(base) : G(r.net / per);
   $('ln').innerHTML =
-    `<div><span><i style="box-shadow:inset 0 0 0 2px #9aa8a8"></i>${extra() ? 'Pay with extras' : 'Before tax'}</span><b>${G(r.gross / per)}</b></div>` +
+    `<div><span><i style="box-shadow:inset 0 0 0 2px var(--edge)"></i>${extra() ? 'Pay with extras' : 'Before tax'}</span><b>${G(r.gross / per)}</b></div>` +
     P.map((p) => `<div><span><i class="f-${p[2]}"></i>${p[0]}</span><b>${G(-p[1] / per)}</b></div>`).join(
       '',
     ) +
@@ -167,8 +218,8 @@ function draw() {
   S('oth', c ? c + ' added' : '');
   $('ce').textContent = badCode
     ? "We can't read that code. Try one like 1257L, BR or K100."
-    : 'Leave it empty if you are not sure.';
-  $('ce').style.color = badCode ? '#a32020' : '';
+    : codeNote(o);
+  $('ce').style.color = badCode ? 'var(--bad)' : '';
   const N = RATES[o.year].notes || {},
     W = [region === 'scotland' && N.scotland, N['plan' + o.loan], o.blind && N.blind].filter(Boolean);
   $('warn').hidden = !W.length;
@@ -176,9 +227,7 @@ function draw() {
   offer(r);
   month(r);
   slipBars(r);
-  $('cko').innerHTML = WE;
-  $('ckc').textContent = 'Not checked';
-  $('ckc').className = 'chip';
+  clearSlip();
   dispatchEvent(new CustomEvent('pay', { detail: { gross: r.gross, opts: o, ex: !touched } }));
 }
 const bars = (el, a) => {
@@ -194,15 +243,16 @@ function slipBars(r) {
   const v = num($('sn').value);
   bars($('ckb'), [
     ['This page', r.net / 12, 'var(--net)'],
-    ['Your payslip', v > 0 ? v : null, '#8a5a22'],
+    ['Your payslip', v > 0 ? v : null, 'var(--bar)'],
   ]);
 }
 function offer(r) {
+  $('ofc').textContent = offered ? 'After tax and travel' : 'Example';
   const s = num($('os').value),
     p = num($('op').value),
     t = n0('ov');
   if (!(s > 0 && s <= 5e6)) {
-    $('ofv').textContent = 'Enter the offer to compare.';
+    $('ofv').textContent = $('os').value.trim() ? 'Use numbers only, like 42,000.' : 'Enter the offer to compare.';
     bars($('ofb'), [
       ['Your pay', r.net / 12, 'var(--net)'],
       ['The offer', null],
@@ -215,10 +265,10 @@ function offer(r) {
     d = b - r.net / 12;
   $('ofv').textContent =
     Math.abs(d) < 1
-      ? 'Both leave you the same each month.'
-      : `The offer leaves you ${G(Math.abs(d))} a month ${d > 0 ? 'better' : 'worse'} off.`;
+      ? 'Both pay you the same each month.'
+      : `The offer pays you ${G(Math.abs(d))} ${d > 0 ? 'more' : 'less'} a month.`;
   bars($('ofb'), [
-    ['Your pay', r.net / 12, '#7fb3a4'],
+    ['Your pay', r.net / 12, 'var(--bar)'],
     ['The offer', b, 'var(--net)'],
   ]);
 }
@@ -243,17 +293,21 @@ function month(r) {
   }
   $('wkv').textContent =
     n >= 20
-      ? 'All 20 days go on tax and other cuts.'
+      ? 'All 20 working days go on tax and other deductions.'
       : n
-        ? `From day ${n + 1}, you work for yourself.`
-        : 'Every day is yours.';
+        ? `${n} of 20 working ${n === 1 ? 'days goes' : 'days go'} on tax and other deductions.`
+        : !r.gross
+          ? 'Enter your pay to see this.'
+          : cut > 0.5
+            ? 'Less than one day goes on tax and other deductions.'
+            : 'No tax or other deductions on this pay.';
   $('wk').innerHTML =
     ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d) => `<span>${d}</span>`).join('') +
     Array.from({ length: 20 }, (_, i) => `<i class="f-${D[i] || 'net'}">${i + 1}</i>`).join('');
   const u = [...new Set(D)];
   $('wkl').innerHTML = [
     ...P.filter((p, i, a) => u.includes(p[2]) && a.findIndex((q) => q[2] === p[2]) === i),
-    ['Yours', 0, 'net'],
+    ['You keep', 0, 'net'],
   ]
     .map(
       (p) =>
@@ -290,6 +344,10 @@ $('ckf').onsubmit = (e) => {
     tx = $('stx').value.trim(),
     t = num(tx);
   $('cke').textContent = '';
+  if (!valid) {
+    $('cke').textContent = 'Fix the pay at the top of the page first.';
+    return;
+  }
   if (!(v > 0)) {
     $('cke').textContent = 'Enter the take-home from your payslip.';
     $('sn').focus();
@@ -321,7 +379,7 @@ $('ckf').onsubmit = (e) => {
       : []),
   ].slice(0, 2);
   $('cko').innerHTML =
-    `<p class="vd">${c.matched ? 'Your payslip matches this page.' : Math.abs(d) < 3 ? 'The take-home matches, but the tax line differs.' : `Your payslip is ${G(Math.abs(d))} ${d > 0 ? 'higher' : 'lower'}.`}</p>` +
+    `<p class="vd">${c.matched ? 'Your payslip matches. Nothing to fix.' : Math.abs(d) < 3 ? 'The take-home matches, but the tax line differs.' : `Your payslip is ${G(Math.abs(d))} ${d > 0 ? 'higher' : 'lower'}.`}</p>` +
     (c.matched
       ? ''
       : L.length
@@ -329,7 +387,7 @@ $('ckf').onsubmit = (e) => {
             (x, i) =>
               `<div class="cs"><span>${x[0]}</span><small>${x[1]}</small><button type="button" data-i="${i}">Try it</button></div>`,
           ).join('') +
-          '<p class="t" style="margin-top:8px">A likely reason, not proof. Ask your payroll team.</p>'
+          '<p class="t" style="margin-top:8px">This is a likely reason, not proof. Ask your payroll team to confirm it.</p>'
         : '<p class="t">None of the usual reasons fit. A bonus, unpaid leave or a mid-year start can also cause this.</p>');
   $('cko')
     .querySelectorAll('button')
@@ -386,6 +444,8 @@ $('rng').oninput = () => {
   base = +$('rng').value;
   $('per').value = 'year';
   $('pay').value = base.toLocaleString('en-GB');
+  valid = true;
+  $('out').classList.remove('stale');
   $('er').textContent = '';
   draw();
 };
@@ -400,8 +460,19 @@ for (const i of ['year', 'ptype', 'part', 'loan', 'pgl', 'otr', 'noni', 'blind']
     touched = true;
     draw();
   };
-for (const i of ['os', 'op', 'ov']) $(i).oninput = () => offer(run());
-$('sn').oninput = () => slipBars(run());
+for (const i of ['os', 'op', 'ov'])
+  $(i).oninput = () => {
+    offered = true;
+    checks();
+    offer(run());
+  };
+// A new number needs a new check, so the old answer goes.
+for (const i of ['sn', 'stx'])
+  $(i).oninput = () => {
+    $('cke').textContent = '';
+    slipBars(run());
+    clearSlip();
+  };
 function mode(n) {
   net = n;
   $('payl').textContent = n ? 'Take-home you want' : 'Salary before tax';
@@ -421,7 +492,7 @@ $('reset').onclick = () => {
   region = 'uk';
   per = 12;
   base = 35000;
-  touched = false;
+  touched = offered = false;
   $('pay').value = '35,000';
   $('per').value = 'year';
   $('year').value = '2026/27';
@@ -434,6 +505,8 @@ $('reset').onclick = () => {
   $('otr').value = '1.5';
   for (const i of ['part', 'pgl', 'noni', 'blind']) $(i).checked = false;
   document.querySelectorAll('.ex').forEach((d) => (d.open = false));
+  valid = true;
+  $('out').classList.remove('stale');
   $('er').textContent = $('cke').textContent = '';
   draw();
 };

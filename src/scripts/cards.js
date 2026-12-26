@@ -70,7 +70,7 @@ function raise() {
     code: op.code || '',
   });
   $('cv').innerHTML =
-    `<svg class="cv" viewBox="0 0 ${VW} 158" role="img" aria-label="Share of each extra pound taken at each salary. ">${op.code ? '' : `<rect x="${X(100000)}" y="14" width="${X(125140) - X(100000)}" height="118" fill="#fde3e1"/><text x="${X(112500)}" y="11" text-anchor="middle" style="fill:#a32020;font-weight:650">£100k trap</text>`}${[0, 0.2, 0.4, 0.6].map((v) => `<path d="M34 ${Y(v)}H${VW - 10}" stroke="#e0e7e6"/><text x="28" y="${Y(v) + 4}" text-anchor="end">${v * 100}p</text>`).join('')}<path d="${d}L${VW - 10} 132L34 132Z" fill="#0f5c4c" opacity=".1"/><path d="${d}" fill="none" stroke="#0f5c4c" stroke-width="2.500"/>${[0, 50000, 100000, 150000].map((v) => `<text x="${X(v)}" y="150" text-anchor="${v === 150000 ? 'end' : 'middle'}">${v ? `£${v / 1000}k` : '£0'}</text>`).join('')}<circle cx="${X(Math.min(g, 150000))}" cy="${Y(m)}" r="7" fill="#12201d" stroke="#fff" stroke-width="3"/></svg>`;
+    `<svg class="cv" viewBox="0 0 ${VW} 158" role="img" aria-label="Share of each extra pound taken at each salary. ">${op.code ? '' : `<rect x="${X(100000)}" y="14" width="${X(125140) - X(100000)}" height="118" fill="var(--bad-soft)"/><text x="${X(112500)}" y="11" text-anchor="middle" style="fill:var(--bad);font-weight:650">£100k–£125k</text>`}${[0, 0.2, 0.4, 0.6].map((v) => `<path d="M34 ${Y(v)}H${VW - 10}" stroke="var(--track)"/><text x="28" y="${Y(v) + 4}" text-anchor="end">${v * 100}p</text>`).join('')}<path d="${d}L${VW - 10} 132L34 132Z" fill="var(--go)" opacity=".1"/><path d="${d}" fill="none" stroke="var(--go)" stroke-width="2.500"/>${[0, 50000, 100000, 150000].map((v) => `<text x="${X(v)}" y="150" text-anchor="${v === 150000 ? 'end' : 'middle'}">${v ? `£${v / 1000}k` : '£0'}</text>`).join('')}<circle cx="${X(Math.min(g, 150000))}" cy="${Y(m)}" r="7" fill="var(--ink)" stroke="var(--card)" stroke-width="3"/></svg>`;
 }
 
 /* pay table */
@@ -130,3 +130,32 @@ addEventListener('resize', () => {
   clearTimeout(rw);
   rw = setTimeout(raise, 150);
 });
+
+/* menu: mark the section you are in */
+const links = [...document.querySelectorAll('#links a')],
+  marks = links.map((a) => document.querySelector(a.getAttribute('href')));
+let tick = 0;
+const spy = () => {
+  tick = 0;
+  let k = 0,
+    top = -1e9;
+  // The last section whose top has passed the line. Cards side by side share a top, so a clicked one wins.
+  marks.forEach((m, i) => {
+    const y = m.getBoundingClientRect().top;
+    if (y <= 120 && (y > top + 4 || (Math.abs(y - top) <= 4 && links[i].hash === location.hash))) {
+      top = y;
+      k = i;
+    }
+  });
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) {
+    const h = links.findIndex((a) => a.hash === location.hash);
+    if (h >= 0 && marks[h].getBoundingClientRect().top < innerHeight) k = h;
+  }
+  links.forEach((a, i) => {
+    a.classList.toggle('on', i === k);
+    if (i === k) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
+};
+addEventListener('scroll', () => (tick ||= requestAnimationFrame(spy)), { passive: true });
+addEventListener('hashchange', spy);

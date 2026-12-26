@@ -24,10 +24,10 @@ const S = [
     0,
     160000,
     [
-      [0, 12570, '0%', '#b9c2d6'],
-      [12570, 50270, '20%', '#a9bbdf'],
-      [50270, 125140, '40%', '#5d7bb8'],
-      [125140, 160000, '45%', '#2c4a85'],
+      [0, 12570, '0%', 'var(--bar)'],
+      [12570, 50270, '20%', 'var(--t1)'],
+      [50270, 125140, '40%', 'var(--t3)'],
+      [125140, 160000, '45%', 'var(--tax)'],
     ],
     [12570, 50270, 125140],
     'Each rate applies only to the part of your pay inside its band.',
@@ -38,14 +38,14 @@ const S = [
     0,
     150000,
     [
-      [0, 12570, '0%', '#b9c2d6'],
-      [12570, 16537, '', '#d5def0'],
-      [16537, 29526, '', '#bccae6'],
-      [29526, 43662, '', '#9fb3d9'],
+      [0, 12570, '0%', 'var(--bar)'],
+      [12570, 16537, '', 'var(--t0)'],
+      [16537, 29526, '', 'var(--t1)'],
+      [29526, 43662, '', 'var(--t2)'],
       [16537, 43662, '20–21%', 'transparent'],
-      [43662, 75000, '42%', '#7690c6'],
-      [75000, 125140, '45%', '#4c69a8'],
-      [125140, 150000, '48%', '#2c4a85'],
+      [43662, 75000, '42%', 'var(--t3)'],
+      [75000, 125140, '45%', 'var(--t4)'],
+      [125140, 150000, '48%', 'var(--tax)'],
     ],
     [12570, 43662, 75000, 125140],
     'It starts at 19%. The 42% rate begins earlier than 40% does in England.',
@@ -56,19 +56,19 @@ const S = [
     0,
     80000,
     [
-      [0, 12570, '0%', '#b9c2d6'],
-      [12570, 50270, '8%', '#a8601f'],
-      [50270, 80000, '2%', '#ecc9a3'],
+      [0, 12570, '0%', 'var(--bar)'],
+      [12570, 50270, '8%', 'var(--ni)'],
+      [50270, 80000, '2%', 'var(--ni2)'],
     ],
     [12570, 50270],
     'The rate drops above £50,270, just as income tax goes up.',
   ],
   [
-    'The £100k tax trap',
+    'Pay above £100,000',
     '62p of each £1',
     85000,
     140000,
-    [[100000, 125140, 'Tax-free pay shrinks', '#e06a62']],
+    [[100000, 125140, 'Tax-free pay shrinks', 'var(--bad-mark)']],
     [100000, 125140],
     'You lose £1 of tax-free pay for every £2 you earn above £100,000.',
   ],
@@ -77,7 +77,7 @@ const S = [
     'common rule',
     0,
     65000,
-    [[6240, 50270, 'This part counts', '#64748b']],
+    [[6240, 50270, 'This part counts', 'var(--pension)']],
     [6240, 50270],
     'So 5% on your payslip may be less than 5% of your full pay.',
   ],
@@ -86,7 +86,7 @@ const S = [
     '9% above it',
     24500,
     34500,
-    [[25000, 34500, '', '#cfc3f1']],
+    [[25000, 34500, '', 'var(--loan)']],
     [],
     'You repay 9% of pay above your line. Postgraduate loans take 6% above £21,000.',
   ],
@@ -105,7 +105,7 @@ export function scales(me) {
             ]
           : 0,
       y = me && me.gross >= a && me.gross <= b;
-    return `<div class="sc"><div class="top">${n}<span>${u}</span></div><div class="tr"><div class="ln">${bands.map((z) => `<i style="left:${x(z[0])}%;width:${x(z[1]) - x(z[0])}%;background:${z[3]}"></i>`).join('')}${L ? L.map((l) => `<i style="left:calc(${x(l[0])}% - 2px);width:4px;background:#5b3cbc"></i>`).join('') : ''}</div>${bands
+    return `<div class="sc"><div class="top">${n}<span>${u}</span></div><div class="tr"><div class="ln">${bands.map((z) => `<i style="left:${x(z[0])}%;width:${x(z[1]) - x(z[0])}%;background:${z[3]}"></i>`).join('')}${L ? L.map((l) => `<i style="left:calc(${x(l[0])}% - 2px);width:4px;background:var(--loan)"></i>`).join('') : ''}</div>${bands
       .filter((z) => z[2])
       .map((z) => `<em style="left:${(x(z[0]) + x(z[1])) / 2}%">${z[2]}</em>`)
       .join(
