@@ -8,7 +8,7 @@ UK take-home pay calculator. A static site: no server code and no outside reques
 
 ## Going live
 
-Live test site: https://salary-after-tax-mu.vercel.app
+Live test site: https://salaryaftertax-rho.vercel.app
 
 Every push to `main` goes live on Vercel by itself. The tax tests run first, and a failed test stops the update.
 
