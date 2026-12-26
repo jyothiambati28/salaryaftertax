@@ -1,0 +1,18 @@
+---
+import '../styles/global.css';
+const { title, description } = Astro.props;
+// Change to true when the tax rates are checked and the site has its own domain.
+const live = false;
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!live && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body><slot /></body>
+</html>

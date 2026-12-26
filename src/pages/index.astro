@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Settings from '../components/Settings.astro';
+import Calculator from '../components/Calculator.astro';
+import PayslipCheck from '../components/PayslipCheck.astro';
+import Raise from '../components/Raise.astro';
+import JobOffer from '../components/JobOffer.astro';
+import WorkMonth from '../components/WorkMonth.astro';
+import TaxNumbers from '../components/TaxNumbers.astro';
+import PayTable from '../components/PayTable.astro';
+import TaxCodes from '../components/TaxCodes.astro';
+import PayslipProblems from '../components/PayslipProblems.astro';
+import PensionTypes from '../components/PensionTypes.astro';
+import Questions from '../components/Questions.astro';
+import PayslipWords from '../components/PayslipWords.astro';
+import FixSteps from '../components/FixSteps.astro';
+import Footer from '../components/Footer.astro';
+---
+<Layout
+  title="Salary After Tax Calculator UK 2026/27: See Your Take-Home Pay"
+  description="Work out your UK salary after tax for 2026/27. See income tax, National Insurance, pension and student loan, then check it against your payslip."
+>
+<div class="light pg"><div class="w"><Nav />
+<div class="top" id="calc"><Calculator />
+<Settings /></div>
+<p class="soft" id="warn" style="font-size:14px;margin-top:8px" hidden></p>
+<section class="two2">
+<PayslipCheck />
+<Raise />
+</section>
+<section class="two2">
+<JobOffer />
+<WorkMonth />
+</section>
+<TaxNumbers />
+<PayTable />
+<TaxCodes />
+<section class="wide">
+<div style="display:grid;gap:12px"><PayslipProblems />
+<PensionTypes /></div>
+<div style="display:grid;gap:12px"><Questions />
+<PayslipWords /></div>
+</section>
+<FixSteps />
+</div></div>
+<Footer />
+<script>
+  import '../scripts/cards.js';
+</script>
+</Layout>

@@ -1,0 +1,12 @@
+{
+  "name": "salary-after-tax",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test test/calc.test.js"
+  },
+  "dependencies": { "astro": "^7.5.3" }
+}

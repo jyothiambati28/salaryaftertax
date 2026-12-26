@@ -1,0 +1,15 @@
+---
+import { pounds as G, pay as C } from '../lib/views.js';
+const e=C(35000),Q=[['How much is £35,000 after tax?',`${G(e.net/12)} a month`,`That is ${G(e.net)} a year. Income tax takes ${G(e.tax)} and National Insurance takes ${G(e.ni)}, with the standard code and no pension.`],
+['How much tax do I pay on £3,000 a month?',`About ${G(C(36000).tax/12)} income tax`,`£3,000 a month is £36,000 a year. National Insurance adds about ${G(C(36000).ni/12)} a month.`],
+['Is overtime taxed more?','No, same rates','It is added to your normal pay. It can feel like more, because all of it sits on top and none of it is tax-free.'],
+['I have two jobs. What do I enter?','One job at a time','Enter your main job first. Then start again with the second job and its own tax code, which is often BR.'],
+['Does it include Marriage Allowance?','Yes, through your tax code','If you receive it, your code ends in M. If you gave it away, your code ends in N. Add that code and the result changes.'],
+['Is my pay saved anywhere?','No','The sums run in your browser. Close the tab and your figures are gone.']];
+const html = Q.map(([q,s,a])=>`<details class="rw faq"><summary><span><b>${q}</b><small>${s}</small></span></summary><div class="a">${a}</div></details>`).join('');
+---
+<div class="c" id="faq">
+<div class="hd"><span class="ic">
+<svg viewBox="0 0 20 20"><path d="M7 7.500a3 3 0 1 1 4 2.800c-.7.300-1 .8-1 1.700M10 15.500v.1"/></svg></span>
+<h2>Questions people ask</h2><span class="chip">6</span></div>
+<div set:html={html}></div></div>

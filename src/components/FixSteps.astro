@@ -1,0 +1,15 @@
+---
+const V='fill="none" stroke="#515867" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"',B='fill="none" stroke="#0f5c4c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"',F=[
+['Find your code','It is on your payslip, often near your name or National Insurance number.',`<rect x="70" y="16" width="100" height="78" rx="6" fill="#fff" stroke="#515867" stroke-width="2.500"/><path d="M84 34h34M84 78h50" ${V}/><rect x="82" y="46" width="60" height="20" rx="5" fill="#e1efea"/><text x="112" y="61" text-anchor="middle" class="tx">1257L</text><circle cx="160" cy="62" r="17" ${B}/><path d="M172 75l12 13" ${B}/>`],
+['Compare it with HMRC','Open the HMRC app or your personal tax account. Look at the job and the code.',`<rect x="58" y="14" width="46" height="82" rx="8" fill="#fff" stroke="#515867" stroke-width="2.500"/><path d="M70 34h22M70 48h22" ${V}/><rect x="138" y="28" width="46" height="56" rx="5" fill="#fff" stroke="#515867" stroke-width="2.500"/><path d="M148 44h26M148 58h18" ${V}/><path d="M112 50h18M112 62h18" ${B}/>`],
+['Tell HMRC what is wrong','Update your job, pay or perks there. Your employer can only use the code HMRC sends.',`<path d="M62 24h92a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8h-60l-18 16V74h-14a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8z" fill="#fff" stroke="#515867" stroke-width="2.500"/><path d="M72 42h66M72 56h40" ${V}/><path d="M178 38v28M168 48l10-10 10 10" ${B}/>`],
+['Watch your next payslips','If you paid too much this tax year, it normally comes back in your pay.',`<rect x="56" y="24" width="84" height="66" rx="7" fill="#fff" stroke="#515867" stroke-width="2.500"/><path d="M56 42h84M76 16v14M120 16v14" ${V}/><path d="M82 64l11 11 20-22" ${B}/><circle cx="172" cy="62" r="20" fill="#ffcf33" stroke="#a57f00" stroke-width="2.500"/><text x="172" y="69" text-anchor="middle" class="tx" style="font-size:20px">£</text>`]];
+const html = F.map(([h,p,s],i)=>`<div><svg viewBox="0 0 240 110" aria-hidden="true">${s}</svg><h3><i>${i+1}</i>${h}</h3><p>${p}</p></div>`).join('');
+---
+<section class="c gap">
+<div class="hd"><span class="ic">
+<svg viewBox="0 0 20 20"><path d="M12 3a5 5 0 0 0-5 6l-5 5 3 3 5-5a5 5 0 0 0 6-6l-3 3-3-3z"/></svg></span>
+<h2>Tax code wrong? Do these four things in order</h2><span class="chip">4 steps</span></div>
+<div class="stp" set:html={html}></div>
+<div class="ft"><span><b>Code fixed?</b> Compare your next payslip with this page.</span>
+<button class="cta" type="button" id="cta">Check my payslip ↑</button></div></section>
