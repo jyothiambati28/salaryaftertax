@@ -579,22 +579,6 @@ body {
 html {
   scroll-behavior: smooth;
 }
-.gl {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 18px;
-  margin: 0;
-  padding: 14px 16px 16px;
-  font-size: 15px;
-}
-.gl dt {
-  font-weight: 650;
-}
-.gl dd {
-  margin: 0;
-  color: var(--soft);
-  font-size: 14.5px;
-}
 .keep {
   display: flex;
   gap: 2px;
