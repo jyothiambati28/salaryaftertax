@@ -1,4 +1,4 @@
-import { marginal, taxSteps } from '../lib/calc.js';
+import { marginal } from '../lib/calc.js';
 import { RATES } from '../lib/rates.js';
 import { pounds as G, pay as C, scales, tableRows } from '../lib/views.js';
 import { draw, openLink, slip, tryCode, usePension } from './tool.js';
@@ -137,25 +137,6 @@ $('pn').onclick = (e) => {
   $('pn').querySelector(`[data-p="${p}"]`).focus();
 };
 
-/* how your tax is worked out */
-const P = (r) => +(r * 100).toFixed(1) + '%';
-function steps() {
-  const t = taxSteps({ ...copt(), gross: cur() }),
-    row = (a, b, c = '') => `<div class="${c}"><dt>${a}</dt><dd>${b}</dd></div>`,
-    out = [row(me ? 'Your pay' : 'Example pay', G(t.gross))];
-  if (t.before > 0.5) out.push(row('Pension, taken before tax', '-' + G(t.before)));
-  if (t.benefits > 0.5) out.push(row('Taxed benefits', '+' + G(t.benefits)));
-  if (t.allowance > 0.5) out.push(row('Tax-free pay', '-' + G(Math.min(t.allowance, t.gross - t.before + t.benefits))));
-  if (t.allowance < -0.5) out.push(row('Added by your K code', '+' + G(-t.allowance)));
-  out.push(row('Pay that is taxed', G(t.taxable), 'sum'));
-  for (const b of t.tax) out.push(row(`${P(b.rate)} of ${G(b.amount)}`, G(b.tax), 'in'));
-  if (t.capped) out.push(row('Limited to half of your pay', '', 'in'));
-  out.push(row('<i class="f-tax"></i>Income tax', G(t.taxTotal), 'sum'));
-  for (const b of t.ni) out.push(row(`${P(b.rate)} of ${G(b.amount)}`, G(b.tax), 'in'));
-  out.push(row('<i class="f-ni"></i>National Insurance', G(t.niTotal), 'sum'));
-  $('stl').innerHTML = out.join('');
-}
-
 /* tips: each one appears only when it fits the figures on the page */
 function tips() {
   const g = cur(),
@@ -222,7 +203,6 @@ const all = () => {
   $('sc').innerHTML = scales(me);
   table();
   pens();
-  steps();
   tips();
 };
 addEventListener('pay', (e) => {

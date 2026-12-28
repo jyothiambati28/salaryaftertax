@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import * as C from '../src/lib/calc.js';
-import { tableRows, pounds, pay } from '../src/lib/views.js';
+import { tableRows, pounds, pay, working } from '../src/lib/views.js';
 const near = (a, b, d = 0.02) => assert.ok(Math.abs(a - b) <= d, `${a} should be ${b}`);
 const run = (o) => C.calculate(o);
 
@@ -163,4 +163,27 @@ test('tax steps for £35,000: 20% of £22,430 and 8% of £22,430', () => {
   near(t.taxable, 22430);
   assert.deepEqual([t.tax.length, t.tax[0].rate, t.ni[0].rate], [1, 0.2, 0.08]);
   near(t.taxTotal, 4486);
+});
+
+test('each "How?" sum adds up to the amount taken off', () => {
+  const K = [
+    {}, { region: 'scotland' }, { code: 'BR' }, { code: 'K100' }, { code: 'NT' }, { noNi: true }, { benefits: 4000 }, { blind: true },
+    { loan: '2' }, { loan: '1', postgrad: true }, { postgrad: true }, { year: '2027/28', loan: '5' },
+    ...['sacrifice', 'netpay', 'relief'].flatMap((pensionType) =>
+      ['all', 'qualifying'].map((pensionBase) => ({ pensionType, pensionPct: 5, pensionBase, loan: '2' })),
+    ),
+  ];
+  const sum = (rows, keep) => rows.filter((x) => !x[3] && keep(x[0])).reduce((a, x) => a + x[1], 0);
+  for (const k of K)
+    for (const gross of [0, 5000, 9000, 35000, 60000, 110000, 200000]) {
+      const o = { ...C.DEFAULTS, ...k, gross },
+        r = C.calculate(o),
+        w = working(o),
+        times = (x) => x.includes('×');
+      if (!C.taxSteps(o).capped) near(sum(w.tax, times), r.tax);
+      near(sum(w.ni, times), r.ni);
+      near(sum(w.loan, times), r.loan);
+      if (r.pension) near(sum(w.pension, (x) => times(x) || x.includes('relief')), r.pension);
+      for (const [key, v] of [['tax', r.tax], ['ni', r.ni], ['loan', r.loan]]) near(w[key].at(-1)[1], v);
+    }
 });

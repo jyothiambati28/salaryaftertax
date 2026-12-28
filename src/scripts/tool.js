@@ -1,5 +1,6 @@
 import * as Calc from '../lib/calc.js';
 import { RATES } from '../lib/rates.js';
+import { working } from '../lib/views.js';
 
 const $ = (i) => document.getElementById(i),
   G = (n) => (n < -0.5 ? '-' : '') + '£' + Math.abs(Math.round(n)).toLocaleString('en-GB'),
@@ -48,6 +49,38 @@ const hrs = () => {
   },
   share = () => (n0('ot') * 12 * +$('otr').value) / (52 * hrs()),
   extra = (b = base) => n0('bonus') + b * share();
+// Each amount taken off, with a "How?" button that opens its sum.
+const KEY = { 'Income tax': 'tax', 'National Insurance': 'ni', Pension: 'pension', 'Student loan': 'loan' };
+const DIV = { 12: '12 months', 13: '13 paydays', 52: '52 weeks' };
+const opened = new Set();
+const line = ([name, amount, colour], rows) => {
+  const k = KEY[name],
+    head = `<span><i class="f-${colour}"></i>${name}</span>`,
+    end = `<b>${G(-amount / per)}</b>`;
+  if (!rows) return `<div>${head}${end}</div>`;
+  const on = opened.has(k),
+    all = per === 1 ? rows : [...rows, [`${G(amount)} ÷ ${DIV[per]}`, amount / per]];
+  return (
+    `<button type="button" class="how" data-k="${k}" aria-expanded="${on}" aria-controls="w-${k}">${head}<em>${on ? 'Hide' : 'How?'}</em>${end}</button>` +
+    `<dl class="wk${on ? ' on' : ''}" id="w-${k}">${all
+      .map(
+        ([a, b, note, sum]) =>
+          `<div${sum ? ' class="sum"' : ''}><dt>${a}${note ? `<small>${note}</small>` : ''}</dt><dd>${G(b)}</dd></div>`,
+      )
+      .join('')}</dl>`
+  );
+};
+$('ln').onclick = (e) => {
+  const b = e.target.closest('.how');
+  if (!b) return;
+  const k = b.dataset.k,
+    on = !opened.has(k);
+  if (on) opened.add(k);
+  else opened.delete(k);
+  b.setAttribute('aria-expanded', String(on));
+  b.querySelector('em').textContent = on ? 'Hide' : 'How?';
+  $('w-' + k).classList.toggle('on', on);
+};
 const type = () => $('ptype').value.replace('2', '');
 const opts = () => {
   const c = $('code').value.trim(),
@@ -207,11 +240,10 @@ function draw() {
     ? 'Pay you need before tax, a year'
     : 'Take-home pay ' + w + (extra() ? ', on average' : '');
   $('thv').textContent = net ? G(base) : G(r.net / per);
+  const sums = working({ ...Calc.DEFAULTS, ...o, gross: r.gross });
   $('ln').innerHTML =
     `<div><span><i style="box-shadow:inset 0 0 0 2px var(--edge)"></i>${extra() ? 'Pay with extras' : 'Before tax'}</span><b>${G(r.gross / per)}</b></div>` +
-    P.map((p) => `<div><span><i class="f-${p[2]}"></i>${p[0]}</span><b>${G(-p[1] / per)}</b></div>`).join(
-      '',
-    ) +
+    P.map((p) => line(p, sums[KEY[p[0]]])).join('') +
     (net ? `<div><span><i class="f-net"></i>Take-home</span><b>${G(r.net / per)}</b></div>` : '');
   $('eg').hidden = touched;
   const S = (i, v, no = 'None') => {
@@ -538,6 +570,7 @@ $('reset').onclick = () => {
   region = 'uk';
   per = 12;
   base = 35000;
+  opened.clear();
   touched = offered = false;
   $('pay').value = '35,000';
   $('per').value = 'year';

@@ -1405,15 +1405,7 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
   .nav { height: 56px; }
 }
 
-/* Tax steps, pension planner, tips, words, copy and print, phone bar */
-.stl { margin: 0; font-size: 15px; }
-.stl div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 2px; border-bottom: 1px solid var(--line); }
-.stl div:last-child { border: 0; }
-.stl dt, .stl dd { margin: 0; color: var(--soft); }
-.stl dd { font-variant-numeric: tabular-nums; }
-.stl .in { padding-left: 16px; }
-.stl .sum dt, .stl .sum dd { color: var(--ink); font-weight: 650; }
-.stl i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 8px; }
+/* Pension planner, tips, words, copy and print, phone bar */
 .pp { width: 100%; font-size: 15px; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .pp th, .pp td { padding: 5px 8px; border-color: var(--line); }
 .pp thead th { font-size: 13px; color: var(--soft); }
@@ -1423,7 +1415,7 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
 .pp .on > * { background: var(--go-soft); }
 .pp .on button { border-color: var(--go); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.tip { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; }
 .tip li { background: var(--tint); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 15px; }
 .tip p { color: var(--soft); margin-top: 3px; }
 .fq { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
@@ -1441,8 +1433,8 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
 @media print {
   .hb, .set, .ft, .bar, footer.end, #flip, #sl, #show, .pg section { display: none !important; }
   .top { display: block; }
-  .pg section:has(#steps) { display: block !important; }
-  .pg section:has(#steps) > .c:not(#steps) { display: none; }
+  .how em { display: none; }
+  .ln2 .wk { display: block !important; }
   .c { break-inside: avoid; margin-bottom: 12px; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
@@ -1453,3 +1445,16 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
 #ckf { grid-template-columns: 1fr 1fr; }
 #ckf label:first-child, #ckf .cta { grid-column: 1 / -1; }
 #sp { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 9px; background: var(--card); font-size: 16px; }
+
+/* the sum behind each amount */
+.ln2 .how { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 15.5px; text-align: left; }
+.ln2 .how b { margin-left: auto; }
+.how em { font-style: normal; font-size: 14px; font-weight: 600; color: var(--go); text-decoration: underline; text-underline-offset: 3px; }
+.ln2 .wk { display: none; margin: 8px 0 10px; padding: 4px 12px; border-radius: 9px; background: var(--tint); }
+.ln2 .wk.on { display: block; }
+.ln2 .wk div { gap: 12px; padding: 6px 0; border: 0; font-size: 15px; }
+.wk dt, .wk dd { margin: 0; }
+.wk dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wk small { display: block; font-size: 13.5px; color: var(--soft); }
+.ln2 .wk .sum { border-top: 1px solid var(--edge); font-weight: 650; }
+.out:has(.wk.on) { align-items: start; }
