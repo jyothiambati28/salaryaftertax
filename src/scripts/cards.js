@@ -1,6 +1,7 @@
-import { marginal } from '../lib/calc.js';
+import { marginal, taxSteps } from '../lib/calc.js';
+import { RATES } from '../lib/rates.js';
 import { pounds as G, pay as C, scales, tableRows } from '../lib/views.js';
-import { draw, slip, tryCode } from './tool.js';
+import { draw, openLink, slip, tryCode, usePension } from './tool.js';
 
 const $ = (i) => document.getElementById(i);
 let me = null;
@@ -92,24 +93,126 @@ function table() {
   $('tb').innerHTML = tableRows(per, me);
 }
 
-/* pension types */
+/* pension planner */
+let ptype = 'netpay';
+const TYPES = {
+  sacrifice: 'Your pay goes down before income tax and National Insurance are worked out.',
+  netpay: 'Taken before income tax, but after National Insurance.',
+  relief: 'Taken after tax. Your pension provider then adds 20% tax relief.',
+};
 function pens() {
   const g = cur(),
-    x = { ...copt(), pensionPct: 0, pensionType: 'none' },
+    o = copt(),
+    x = { ...o, pensionPct: 0, pensionType: 'none' },
     b = C(g, x).net;
-  $('ps').textContent = `5% of ${G(g)}`;
-  const P = [
-      ['sacrifice', 'Salary sacrifice', 'Your pay before tax goes down first'],
-      ['netpay', 'Net pay', 'Taken before income tax, after National Insurance'],
-      ['relief', 'Relief at source', 'Taken after tax, then topped up in your pension'],
-    ].map((p) => [...p, (b - C(g, { ...x, pensionPct: 5, pensionType: p[0] }).net) / 12]),
-    mx = Math.max(...P.map((p) => p[3]));
-  $('pn').innerHTML =
-    P.map(
-      (p) =>
-        `<div class="pn"><span><b>${p[1]}</b><small>${p[2]}</small></span><span class="br" aria-hidden="true"><i style="width:${(p[3] / mx) * 100}%"></i></span><strong>${G(p[3])}</strong></div>`,
-    ).join('') +
-    `<p class="t">Cost to you each month. Ask HR if your payslip doesn't say which one you have.${C(g, { ...x, pensionPct: 5, pensionType: 'relief' }).claimable > 0.5 ? ' With relief at source, you can claim more tax back from HMRC at your pay level.' : ''}</p>`;
+  $('ps').textContent = (me ? 'Your ' : 'Example: ') + G(g);
+  seg(
+    $('pt'),
+    [
+      ['sacrifice', 'Salary sacrifice'],
+      ['netpay', 'Net pay'],
+      ['relief', 'Relief at source'],
+    ],
+    ptype,
+    (v) => {
+      ptype = v;
+      if (o.pensionPct) usePension(o.pensionPct, v);
+      else pens();
+    },
+  );
+  $('ptn').textContent = TYPES[ptype];
+  $('pn').innerHTML = [3, 5, 8, 10, 15]
+    .map((p) => {
+      const r = C(g, { ...x, pensionPct: p, pensionType: ptype }),
+        on = o.pensionPct === p && o.pensionType === ptype;
+      return `<tr class="${on ? 'on' : ''}"><th scope="row">${p}%</th><td>${G(r.contribution / 12)}</td><td><b>${G((b - r.net) / 12)}</b></td><td><button type="button" data-p="${p}" aria-pressed="${on}" aria-label="Use ${p}%">${on ? 'In use' : 'Use'}</button></td></tr>`;
+    })
+    .join('');
+}
+$('pn').onclick = (e) => {
+  const p = e.target.closest('[data-p]')?.dataset.p;
+  if (!p) return;
+  const on = copt().pensionPct === +p && copt().pensionType === ptype;
+  usePension(on ? 0 : +p, ptype);
+  $('pn').querySelector(`[data-p="${p}"]`).focus();
+};
+
+/* how your tax is worked out */
+const P = (r) => +(r * 100).toFixed(1) + '%';
+function steps() {
+  const t = taxSteps({ ...copt(), gross: cur() }),
+    row = (a, b, c = '') => `<div class="${c}"><dt>${a}</dt><dd>${b}</dd></div>`,
+    out = [row(me ? 'Your pay' : 'Example pay', G(t.gross))];
+  if (t.before > 0.5) out.push(row('Pension, taken before tax', '-' + G(t.before)));
+  if (t.benefits > 0.5) out.push(row('Taxed benefits', '+' + G(t.benefits)));
+  if (t.allowance > 0.5) out.push(row('Tax-free pay', '-' + G(Math.min(t.allowance, t.gross - t.before + t.benefits))));
+  if (t.allowance < -0.5) out.push(row('Added by your K code', '+' + G(-t.allowance)));
+  out.push(row('Pay that is taxed', G(t.taxable), 'sum'));
+  for (const b of t.tax) out.push(row(`${P(b.rate)} of ${G(b.amount)}`, G(b.tax), 'in'));
+  if (t.capped) out.push(row('Limited to half of your pay', '', 'in'));
+  out.push(row('<i class="f-tax"></i>Income tax', G(t.taxTotal), 'sum'));
+  for (const b of t.ni) out.push(row(`${P(b.rate)} of ${G(b.amount)}`, G(b.tax), 'in'));
+  out.push(row('<i class="f-ni"></i>National Insurance', G(t.niTotal), 'sum'));
+  $('stl').innerHTML = out.join('');
+}
+
+/* tips: each one appears only when it fits the figures on the page */
+function tips() {
+  const g = cur(),
+    o = copt(),
+    r = C(g, o),
+    c = r.code,
+    uk = r.region === 'uk',
+    T = [];
+  if (c && (c.flat !== undefined || c.allowance === 0))
+    T.push([
+      `Your code ${c.label} gives no tax-free pay`,
+      'This is common for a second job. If it is your only job, tell HMRC, because you may be paying too much.',
+    ]);
+  if (c && c.emergency)
+    T.push(['You are on an emergency code', 'You may be paying too much until HMRC sends your employer a new code.']);
+  if (r.taxPay > 100000 && !c) {
+    const over = r.taxPay - 100000;
+    T.push([
+      'Your tax-free pay is shrinking',
+      `You lose £1 of it for every £2 above £100,000. ${over <= 40000 ? `Putting ${G(over)} more a year into your pension would bring all of it back.` : 'Above £125,140 it is gone.'}`,
+    ]);
+  }
+  if (r.claimable > 0.5)
+    T.push([
+      `Claim about ${G(r.claimable)} a year back`,
+      'Your pension provider only adds 20% tax relief. You can ask HMRC for the rest.',
+    ]);
+  if (r.taxPay > 60000 && r.taxPay <= 80000)
+    T.push([
+      'Do you get Child Benefit?',
+      'Part of it is taken back when the higher earner is between £60,000 and £80,000. Paying into a pension can lower that charge.',
+    ]);
+  if (g > 0 && g < 12570)
+    T.push([
+      'Married or in a civil partnership?',
+      'You may be able to pass £1,260 of your tax-free pay to your partner. It can save them up to £252 a year.',
+    ]);
+  const line = RATES[o.year || '2026/27'].loans[o.loan]?.[0];
+  if (line && r.niPay <= line)
+    T.push(['No student loan to pay yet', `Plan ${o.loan} repayments start when you earn more than ${G(line)} a year.`]);
+  if (r.taxPay > 13000 && !o.noNi) {
+    const s = 100 - (r.net - C(g - 100, { ...o }).net);
+    T.push([
+      `£100 into your pension costs you about ${G(100 - s)}`,
+      `That is by salary sacrifice. The other ${G(s)} would have gone on tax and other deductions.`,
+    ]);
+  }
+  if (g >= 6240)
+    T.push([
+      'Ask what your employer adds',
+      'Some employers pay more into your pension when you do. Your HR team can tell you the most they will match.',
+    ]);
+  if (!T.length) T.push(['Enter your pay', 'Tips that fit your pay will show here.']);
+  $('tpc').textContent = me ? 'From your figures' : 'Example';
+  $('tip').innerHTML = T.slice(0, 3)
+    .map(([h, p]) => `<li><b>${h}</b><p>${p}</p></li>`)
+    .join('');
 }
 
 document.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => tryCode(b.dataset.c)));
@@ -119,43 +222,18 @@ const all = () => {
   $('sc').innerHTML = scales(me);
   table();
   pens();
+  steps();
+  tips();
 };
 addEventListener('pay', (e) => {
   me = e.detail.ex ? null : e.detail;
+  if (me && me.opts.pensionType !== 'none') ptype = me.opts.pensionType;
   all();
 });
+openLink();
 draw();
 let rw;
 addEventListener('resize', () => {
   clearTimeout(rw);
   rw = setTimeout(raise, 150);
 });
-
-/* menu: mark the section you are in */
-const links = [...document.querySelectorAll('#links a')],
-  marks = links.map((a) => document.querySelector(a.getAttribute('href')));
-let tick = 0;
-const spy = () => {
-  tick = 0;
-  let k = 0,
-    top = -1e9;
-  // The last section whose top has passed the line. Cards side by side share a top, so a clicked one wins.
-  marks.forEach((m, i) => {
-    const y = m.getBoundingClientRect().top;
-    if (y <= 120 && (y > top + 4 || (Math.abs(y - top) <= 4 && links[i].hash === location.hash))) {
-      top = y;
-      k = i;
-    }
-  });
-  if (innerHeight + scrollY >= document.body.scrollHeight - 4) {
-    const h = links.findIndex((a) => a.hash === location.hash);
-    if (h >= 0 && marks[h].getBoundingClientRect().top < innerHeight) k = h;
-  }
-  links.forEach((a, i) => {
-    a.classList.toggle('on', i === k);
-    if (i === k) a.setAttribute('aria-current', 'true');
-    else a.removeAttribute('aria-current');
-  });
-};
-addEventListener('scroll', () => (tick ||= requestAnimationFrame(spy)), { passive: true });
-addEventListener('hashchange', spy);

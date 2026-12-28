@@ -120,6 +120,9 @@ function calculate(input) {
   }
   return {
     gross,
+    niPay,
+    cashPay,
+    taxPay,
     pension,
     contribution,
     tax,
@@ -133,6 +136,47 @@ function calculate(input) {
     codeError: parsed && parsed.error,
     code,
     kept: gross ? net / gross : 0,
+  };
+}
+
+// The same sums as calculate(), one line at a time, for "How your tax is worked out".
+function taxSteps(input) {
+  const o = { ...DEFAULTS, ...input },
+    r = RATES[o.year],
+    c = calculate(o),
+    code = c.code;
+  const taxPay = c.taxPay,
+    before = c.gross - c.cashPay,
+    benefits = taxPay - c.cashPay;
+  const split = (amount, bands) => {
+    const out = [];
+    let from = 0;
+    for (const [top, rate] of bands) {
+      if (amount > from) out.push({ rate, amount: Math.min(amount, top) - from });
+      from = top;
+    }
+    return out.map((x) => ({ ...x, tax: x.amount * x.rate }));
+  };
+  const flat = code && code.flat !== undefined;
+  const taxable = flat ? taxPay : Math.max(0, taxPay - c.allowance);
+  const tax = flat ? [{ rate: code.flat, amount: taxPay, tax: taxPay * code.flat }] : split(taxable, r[c.region]);
+  const ni = o.noNi
+    ? []
+    : split(Math.max(0, c.niPay - r.ni.from), [
+        [r.ni.to - r.ni.from, r.ni.main],
+        [Infinity, r.ni.upper],
+      ]);
+  return {
+    gross: c.gross,
+    before,
+    benefits,
+    allowance: flat ? 0 : c.allowance,
+    taxable,
+    tax,
+    taxTotal: c.tax,
+    capped: tax.reduce((s, x) => s + x.tax, 0) > c.tax + 0.01,
+    ni,
+    niTotal: c.ni,
   };
 }
 
@@ -246,6 +290,7 @@ export {
   calculate,
   taperBand,
   marginal,
+  taxSteps,
   grossFromNet,
   checkPayslip,
   parseCode,

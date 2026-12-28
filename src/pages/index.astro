@@ -6,12 +6,13 @@ import Calculator from '../components/Calculator.astro';
 import PayslipCheck from '../components/PayslipCheck.astro';
 import Raise from '../components/Raise.astro';
 import JobOffer from '../components/JobOffer.astro';
-import WorkMonth from '../components/WorkMonth.astro';
+import TaxSteps from '../components/TaxSteps.astro';
+import PensionPlanner from '../components/PensionPlanner.astro';
+import Tips from '../components/Tips.astro';
 import TaxNumbers from '../components/TaxNumbers.astro';
 import PayTable from '../components/PayTable.astro';
 import TaxCodes from '../components/TaxCodes.astro';
 import PayslipProblems from '../components/PayslipProblems.astro';
-import PensionTypes from '../components/PensionTypes.astro';
 import Questions from '../components/Questions.astro';
 import PayslipWords from '../components/PayslipWords.astro';
 import FixSteps from '../components/FixSteps.astro';
@@ -31,19 +32,23 @@ import Footer from '../components/Footer.astro';
 </section>
 <section class="two2">
 <JobOffer />
-<WorkMonth />
+<TaxSteps />
+</section>
+<section class="two2">
+<PensionPlanner />
+<Tips />
 </section>
 <TaxNumbers />
 <PayTable />
 <TaxCodes />
 <section class="wide">
-<div style="display:grid;gap:12px"><PayslipProblems />
-<PensionTypes /></div>
-<div style="display:grid;gap:12px"><Questions />
-<PayslipWords /></div>
+<PayslipProblems />
+<Questions />
 </section>
+<section><PayslipWords /></section>
 <FixSteps />
 </div></div>
+<div class="bar" id="bar" aria-hidden="true" hidden><span>Take-home</span><b id="barv"></b></div>
 <Footer />
 <script>
   import '../scripts/cards.js';

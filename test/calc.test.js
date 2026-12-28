@@ -141,3 +141,26 @@ test('the pay table shows the same figures as the engine', () => {
   for (const gross of [20000, 35000, 100000]) assert.ok(rows.includes(pounds(pay(gross).net / 12)));
   assert.ok(rows.includes('£2,393'));
 });
+
+test('tax steps add up to the same tax and NI as the calculator', () => {
+  const K = [
+    {}, { region: 'scotland' }, { code: 'BR' }, { code: 'K100' }, { code: 'K9999' }, { code: '0T' }, { code: 'S1257L' }, { code: 'NT' },
+    { pensionType: 'sacrifice', pensionPct: 10 }, { pensionType: 'netpay', pensionPct: 8 }, { pensionType: 'relief', pensionPct: 5 },
+    { benefits: 4000 }, { blind: true }, { noNi: true }, { year: '2027/28', region: 'scotland' },
+  ];
+  for (const o of K)
+    for (const gross of [0, 9000, 20000, 50270, 62000, 110000, 125140, 200000]) {
+      const r = run({ ...o, gross }),
+        t = C.taxSteps({ ...o, gross }),
+        sum = (a) => a.reduce((s, x) => s + x.tax, 0);
+      if (!t.capped) near(sum(t.tax), r.tax);
+      near(sum(t.ni), r.ni);
+      near(t.tax.reduce((s, x) => s + x.amount, 0), t.taxable);
+    }
+});
+test('tax steps for £35,000: 20% of £22,430 and 8% of £22,430', () => {
+  const t = C.taxSteps({ gross: 35000 });
+  near(t.taxable, 22430);
+  assert.deepEqual([t.tax.length, t.tax[0].rate, t.ni[0].rate], [1, 0.2, 0.08]);
+  near(t.taxTotal, 4486);
+});

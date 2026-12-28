@@ -11,14 +11,15 @@
 <div class="tk"><span>0%</span><span>20%</span><span>40%</span></div>
 <div id="pmore" hidden>
 <label>How is it taken?<select id="ptype"><option value="netpay">Not sure</option><option value="sacrifice">Salary sacrifice</option><option value="netpay2">Net pay</option><option value="relief">Relief at source</option></select></label>
-<label class="ck"><input type="checkbox" id="part">Only pay from £6,240 to £50,270 counts</label></div></div>
+<label class="ck"><input type="checkbox" id="part">Only pay from £6,240 to £50,270 counts</label>
+<label>Your employer adds, %<input id="emp" inputmode="decimal" autocomplete="off" placeholder="e.g. 3"></label><small id="pin"></small></div></div>
 <details class="ex" name="ex"><summary>Student loan<span id="s-loan"></span></summary>
 <div class="f">
 <label>Which plan?<select id="loan"><option value="0">None</option><option value="1">Plan 1</option><option value="2">Plan 2</option><option value="4">Plan 4 (Scotland)</option><option value="5">Plan 5</option></select></label>
 <label class="ck"><input type="checkbox" id="pgl">I also repay a postgraduate loan</label></div></details>
 <details class="ex" name="ex"><summary>Bonus or overtime<span id="s-extra"></span></summary>
 <div class="f">
-<label>Bonus, £ a year<input id="bonus" inputmode="decimal" autocomplete="off" placeholder="e.g. 2,000"></label>
+<label>Bonus, £ a year<input id="bonus" inputmode="decimal" autocomplete="off" placeholder="e.g. 2,000"></label><small id="bk" hidden></small>
 <div class="pair">
 <label>Overtime hours a month<input id="ot" inputmode="decimal" autocomplete="off" placeholder="e.g. 10"></label>
 <label>Overtime<br>rate<select id="otr"><option value="1">Normal</option><option value="1.5" selected>1.5 times</option><option value="2">2 times</option></select></label></div></div></details>

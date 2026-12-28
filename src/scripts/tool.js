@@ -92,6 +92,7 @@ const check = (i, msg, good = (v) => v >= 0) => {
 const checks = () => {
   for (const i of ['bonus', 'ot', 'ben', 'ded', 'ov']) check(i, 'Use numbers only.');
   check('hrs', 'Use 1 to 100 hours. We used 37.5.', (v) => v > 0 && v <= 100);
+  check('emp', 'Use 0 to 60.', (v) => v >= 0 && v <= 60);
   check('op', 'Use 0 to 60.', (v) => v >= 0 && v <= 60);
 };
 let valid = true;
@@ -225,7 +226,7 @@ function draw() {
   $('warn').hidden = !W.length;
   $('warn').textContent = W.join(' ');
   offer(r);
-  month(r);
+  notes(r, o);
   slipBars(r);
   clearSlip();
   dispatchEvent(new CustomEvent('pay', { detail: { gross: r.gross, opts: o, ex: !touched } }));
@@ -239,6 +240,18 @@ const bars = (el, a) => {
     )
     .join('');
 };
+// Short answers beside the bonus and pension boxes, and the phone bar.
+function notes(r, o) {
+  const b = n0('bonus');
+  $('bk').hidden = !(b > 0);
+  if (b > 0) $('bk').textContent = `About ${G(r.net - run(r.gross - b).net)} of this bonus reaches you.`;
+  const e = n0('emp') <= 60 ? n0('emp') : 0,
+    own = r.contribution,
+    add = +$('pct').value ? (own / +$('pct').value) * e : 0;
+  $('pin').textContent =
+    `${G((own + add) / 12)} a month goes into your pension` + (add ? `, ${G(add / 12)} of it from your employer.` : '.');
+  $('barv').textContent = net ? `needs ${G(base)} a year` : `${G(r.net / per)} ${{ 12: 'a month', 52: 'a week', 1: 'a year' }[per]}`;
+}
 function slipBars(r) {
   const v = num($('sn').value);
   bars($('ckb'), [
@@ -271,49 +284,6 @@ function offer(r) {
     ['Your pay', r.net / 12, 'var(--bar)'],
     ['The offer', b, 'var(--net)'],
   ]);
-}
-function month(r) {
-  const P = [...parts(r).map((p) => [p[0], p[1], p[2]])],
-    D = [];
-  let s = 0;
-  const cut = P.reduce((a, p) => a + p[1], 0),
-    n = r.gross ? Math.min(20, Math.round((cut / r.gross) * 20)) : 0;
-  for (let i = 0; i < n; i++) {
-    const m = ((i + 0.5) / n) * cut;
-    let a = 0,
-      k = P[0];
-    for (const p of P) {
-      a += p[1];
-      if (m <= a) {
-        k = p;
-        break;
-      }
-    }
-    D.push(k[2]);
-  }
-  $('wkv').textContent =
-    n >= 20
-      ? 'All 20 working days go on tax and other deductions.'
-      : n
-        ? `${n} of 20 working ${n === 1 ? 'days goes' : 'days go'} on tax and other deductions.`
-        : !r.gross
-          ? 'Enter your pay to see this.'
-          : cut > 0.5
-            ? 'Less than one day goes on tax and other deductions.'
-            : 'No tax or other deductions on this pay.';
-  $('wk').innerHTML =
-    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d) => `<span>${d}</span>`).join('') +
-    Array.from({ length: 20 }, (_, i) => `<i class="f-${D[i] || 'net'}">${i + 1}</i>`).join('');
-  const u = [...new Set(D)];
-  $('wkl').innerHTML = [
-    ...P.filter((p, i, a) => u.includes(p[2]) && a.findIndex((q) => q[2] === p[2]) === i),
-    ['You keep', 0, 'net'],
-  ]
-    .map(
-      (p) =>
-        `<span class="k"><i class="f-${p[2]}"></i>${p[0]}: ${D.filter((d) => d === p[2]).length || (p[2] === 'net' ? 20 - n : 0)} ${(D.filter((d) => d === p[2]).length || (p[2] === 'net' ? 20 - n : 0)) === 1 ? 'day' : 'days'}</span>`,
-    )
-    .join('');
 }
 const CAUSES = {
   'pension-sacrifice': 'Your pension may be salary sacrifice.',
@@ -424,7 +394,60 @@ export function tryCode(c) {
   set({ code: c });
   to('calc');
 }
-export { slip, draw };
+export function usePension(pct, type) {
+  set({ pensionPct: pct, pensionType: type });
+}
+
+/* copy link: the figures sit after the # sign, which browsers never send to a web server */
+const KEEP = ['pay', 'per', 'year', 'pct', 'ptype', 'emp', 'loan', 'bonus', 'ot', 'otr', 'code', 'hrs', 'ben', 'ded'],
+  TICKS = ['part', 'pgl', 'noni', 'blind'];
+function link() {
+  const p = new URLSearchParams();
+  for (const i of KEEP) if ($(i).value.trim()) p.set(i, $(i).value.trim());
+  for (const i of TICKS) if ($(i).checked) p.set(i, '1');
+  if (region !== 'uk') p.set('region', region);
+  if (net) p.set('net', '1');
+  return location.origin + location.pathname + '#' + p;
+}
+function openLink() {
+  if (!location.hash.startsWith('#pay=')) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  // Take the figures out of the address, so a reload never brings back old ones.
+  history.replaceState(null, '', location.pathname);
+  for (const i of KEEP) {
+    const v = p.get(i);
+    if (v === null || v.length > 20) continue;
+    if ($(i).tagName !== 'SELECT' || [...$(i).options].some((o) => o.value === v)) $(i).value = v;
+  }
+  for (const i of TICKS) $(i).checked = p.get(i) === '1';
+  if (p.get('region') === 'scotland') region = 'scotland';
+  mode(p.get('net') === '1');
+  touched = true;
+  read();
+}
+$('copy').onclick = async () => {
+  const b = $('copy');
+  if (!valid) b.textContent = 'Fix your pay first';
+  else
+    try {
+      await navigator.clipboard.writeText(link());
+      b.textContent = 'Link copied';
+    } catch {
+      b.textContent = 'Could not copy';
+    }
+  setTimeout(() => (b.textContent = 'Copy link'), 1800);
+};
+$('print').onclick = () => print();
+
+/* phones: keep the answer in sight while you change your details */
+let seen = { thv: true, set: false };
+const bar = new IntersectionObserver((L) => {
+  for (const e of L) seen[e.target.id === 'thv' ? 'thv' : 'set'] = e.isIntersecting;
+  $('bar').hidden = seen.thv || !seen.set;
+});
+bar.observe($('thv'));
+bar.observe(document.querySelector('.set'));
+export { slip, draw, openLink };
 $('go').onclick = slip;
 $('pay').oninput = () => {
   touched = true;
@@ -449,7 +472,7 @@ $('rng').oninput = () => {
   $('er').textContent = '';
   draw();
 };
-for (const i of ['pct', 'bonus', 'ot', 'code', 'ben', 'ded', 'hrs'])
+for (const i of ['pct', 'bonus', 'ot', 'code', 'ben', 'ded', 'hrs', 'emp'])
   $(i).oninput = () => {
     touched = true;
     if (i === 'hrs') read();
@@ -496,7 +519,7 @@ $('reset').onclick = () => {
   $('pay').value = '35,000';
   $('per').value = 'year';
   $('year').value = '2026/27';
-  for (const i of ['bonus', 'ot', 'code', 'ben', 'ded', 'sn', 'stx', 'op', 'ov']) $(i).value = '';
+  for (const i of ['bonus', 'ot', 'code', 'ben', 'ded', 'sn', 'stx', 'op', 'ov', 'emp']) $(i).value = '';
   $('os').value = '42,000';
   $('hrs').value = '37.5';
   $('pct').value = 0;
