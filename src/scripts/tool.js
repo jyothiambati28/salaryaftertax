@@ -49,7 +49,7 @@ const hrs = () => {
   },
   share = () => (n0('ot') * 12 * +$('otr').value) / (52 * hrs()),
   extra = (b = base) => n0('bonus') + b * share();
-// Each amount taken off, with a "How?" button that opens its sum.
+// Each amount taken off. Pressing the line opens its sum.
 const KEY = { 'Income tax': 'tax', 'National Insurance': 'ni', Pension: 'pension', 'Student loan': 'loan' };
 const DIV = { 12: '12 months', 13: '13 paydays', 52: '52 weeks' };
 const opened = new Set();
@@ -61,7 +61,7 @@ const line = ([name, amount, colour], rows) => {
   const on = opened.has(k),
     all = per === 1 ? rows : [...rows, [`${G(amount)} ÷ ${DIV[per]}`, amount / per]];
   return (
-    `<button type="button" class="how" data-k="${k}" aria-expanded="${on}" aria-controls="w-${k}">${head}<em>${on ? 'Hide' : 'How?'}</em>${end}</button>` +
+    `<button type="button" class="how" data-k="${k}" aria-expanded="${on}" aria-controls="w-${k}">${head}${end}<svg class="ar" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>` +
     `<dl class="wk${on ? ' on' : ''}" id="w-${k}">${all
       .map(
         ([a, b, note, sum]) =>
@@ -78,15 +78,14 @@ $('ln').onclick = (e) => {
   if (on) opened.add(k);
   else opened.delete(k);
   b.setAttribute('aria-expanded', String(on));
-  b.querySelector('em').textContent = on ? 'Hide' : 'How?';
   $('w-' + k).classList.toggle('on', on);
 };
 // Plain words for each way a pension can be taken.
 const PTYPE = {
-  netpay: "We'll use the most common type: taken before income tax. Your payslip or HR team can tell you.",
-  sacrifice: 'Salary sacrifice. Your pay is lowered first, so you pay less income tax and National Insurance.',
-  netpay2: 'Net pay. Taken before income tax, so you pay less tax, but National Insurance is the same.',
-  relief: 'Relief at source. Taken after tax, then your pension provider adds 20% back into your pension.',
+  netpay: "We'll use the most common type.",
+  sacrifice: 'Called salary sacrifice. You save tax and National Insurance.',
+  netpay2: 'Called net pay. You save tax.',
+  relief: 'Called relief at source. 20% is added to your pension.',
 };
 const type = () => $('ptype').value.replace('2', '');
 const opts = () => {
@@ -253,6 +252,7 @@ function draw() {
     P.map((p) => line(p, sums[KEY[p[0]]])).join('') +
     (net ? `<div><span><i class="f-net"></i>Take-home</span><b>${G(r.net / per)}</b></div>` : '');
   $('eg').hidden = touched;
+  $('reset').disabled = !touched;
   const S = (i, v, no = 'None') => {
     $('s-' + i).textContent = v || no;
     $('s-' + i).className = v ? 'on' : '';
@@ -295,7 +295,7 @@ function notes(r, o) {
     add = +$('pct').value ? (own / +$('pct').value) * e : 0;
   $('pin').textContent =
     `${G((own + add) / 12)} a month goes into your pension` +
-    (add ? `, ${G(add / 12)} of it from your employer. Their part does not change your take-home.` : '.');
+    (add ? `, ${G(add / 12)} from your employer.` : '.');
   $('ptn2').textContent = PTYPE[$('ptype').value];
   $('barv').textContent = net ? `needs ${G(base)} a year` : `${G(r.net / per)} ${EACH[per]}`;
 }
@@ -448,17 +448,9 @@ export function usePension(pct, type) {
   set({ pensionPct: pct, pensionType: type });
 }
 
-/* copy link: the figures sit after the # sign, which browsers never send to a web server */
+/* old shared links: the figures sit after the # sign, which browsers never send to a web server */
 const KEEP = ['pay', 'per', 'year', 'pct', 'ptype', 'emp', 'loan', 'bonus', 'ot', 'otr', 'code', 'hrs', 'ben', 'ded'],
   TICKS = ['part', 'pgl', 'noni', 'blind'];
-function link() {
-  const p = new URLSearchParams();
-  for (const i of KEEP) if ($(i).value.trim()) p.set(i, $(i).value.trim());
-  for (const i of TICKS) if ($(i).checked) p.set(i, '1');
-  if (region !== 'uk') p.set('region', region);
-  if (net) p.set('net', '1');
-  return location.origin + location.pathname + '#' + p;
-}
 function openLink() {
   if (!location.hash.startsWith('#pay=')) return;
   const p = new URLSearchParams(location.hash.slice(1));
@@ -480,19 +472,6 @@ function openLink() {
   }
   read();
 }
-$('copy').onclick = async () => {
-  const b = $('copy');
-  if (!valid) b.textContent = 'Fix your pay first';
-  else
-    try {
-      await navigator.clipboard.writeText(link());
-      b.textContent = 'Link copied';
-    } catch {
-      b.textContent = 'Could not copy';
-    }
-  setTimeout(() => (b.textContent = 'Copy link'), 1800);
-};
-$('print').onclick = () => print();
 
 /* phones: keep the answer in sight while you change your details */
 let seen = { thv: true, set: false };

@@ -139,7 +139,7 @@ function calculate(input) {
   };
 }
 
-// The same sums as calculate(), one line at a time, for the sums behind "How?".
+// The same sums as calculate(), one line at a time, for the sum behind each line.
 function taxSteps(input) {
   const o = { ...DEFAULTS, ...input },
     r = RATES[o.year],

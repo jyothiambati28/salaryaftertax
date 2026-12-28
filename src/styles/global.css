@@ -1433,7 +1433,6 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
 @media print {
   .hb, .set, .ft, .bar, footer.end, #flip, #sl, #show, .pg section { display: none !important; }
   .top { display: block; }
-  .how em { display: none; }
   .ln2 .wk { display: block !important; }
   .c { break-inside: avoid; margin-bottom: 12px; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -1449,7 +1448,6 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
 /* the sum behind each amount */
 .ln2 .how { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 15.5px; text-align: left; }
 .ln2 .how b { margin-left: auto; }
-.how em { font-style: normal; font-size: 14px; font-weight: 600; color: var(--go); text-decoration: underline; text-underline-offset: 3px; }
 .ln2 .wk { display: none; margin: 8px 0 10px; padding: 4px 12px; border-radius: 9px; background: var(--tint); }
 .ln2 .wk.on { display: block; }
 .ln2 .wk div { gap: 12px; padding: 6px 0; border: 0; font-size: 15px; }
@@ -1466,3 +1464,19 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
 .main { grid-template-rows: auto auto; align-content: start; }
 .f .ck:has(small) { align-items: flex-start; }
 .f .ck:has(small) input { margin-top: 1px; }
+
+/* result card: the answer, then the lines */
+.out { display: block; min-height: 0; }
+.out .th { display: flex; align-items: center; gap: 20px; margin-bottom: 10px; }
+#dn { width: 96px; flex: none; }
+.kpl { margin-top: 2px; color: var(--soft); font-size: 15px; }
+.kpl b { color: var(--ink); }
+.ln2 .how .ar { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--go); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
+.how[aria-expanded='true'] .ar { transform: rotate(180deg); }
+.ln2 .how:hover { background: var(--tint); }
+.ln2 > div:first-child { padding-right: 30px; }
+.hint { margin-top: 8px; font-size: 14px; color: var(--soft); }
+.rs { margin-left: auto; min-height: 36px; padding: 0 14px; border: 1px solid var(--edge); background: var(--card); color: var(--ink); font-weight: 600; font-size: 14px; }
+.rs:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 480px) { #dn { width: 74px; } .out .th { gap: 14px; } }
+@media (prefers-reduced-motion: reduce) { .ln2 .how .ar { transition: none; } }

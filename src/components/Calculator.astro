@@ -22,14 +22,12 @@ const example = pay(35000);
 <h2 id="rh">Where your pay goes</h2><span class="chip" id="eg" style="margin:0">Example</span>
 <div class="seg" id="show" aria-label="Show pay per"></div></div>
 <div class="out" id="out">
-<div class="dn">
+<div class="th" aria-live="polite">
 <svg viewBox="0 0 120 120" id="dn" aria-hidden="true"></svg>
-<div>
-<p class="big" id="kp">{Math.round(example.kept * 100)}p</p>kept of every £1</div></div>
-<div>
-<div class="th" aria-live="polite"><span id="thl">Take-home pay a month</span>
-<p class="big" id="thv">{pounds(example.net / 12)}</p></div>
-<div class="ln2" id="ln"></div></div></div>
-<div class="ft"><span><b>Got a payslip?</b> See if it matches.</span>
-<span class="lks"><button type="button" class="txt" id="copy">Copy link</button><button type="button" class="txt" id="print">Print</button></span>
+<div><span id="thl">Take-home pay a month</span>
+<p class="big" id="thv">{pounds(example.net / 12)}</p>
+<p class="kpl">You keep <b id="kp">{Math.round(example.kept * 100)}p</b> of every £1</p></div></div>
+<div class="ln2" id="ln"></div>
+<p class="hint">Press a line to see the sum.</p></div>
+<div class="ft"><span><b>Got a payslip?</b> Check it here.</span>
 <button class="cta" type="button" id="go">Check my payslip ↓</button></div></div></div>

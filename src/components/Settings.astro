@@ -1,7 +1,7 @@
 <div class="c set">
 <div class="hd">
 <h2>Your details</h2>
-<button type="button" class="txt" id="reset" style="margin-left:auto">Start again</button></div>
+<button type="button" class="rs" id="reset" disabled>Reset</button></div>
 <div class="f">
 <div class="q">Where you live</div>
 <div class="seg" id="reg"></div></div>
@@ -9,10 +9,10 @@
 <div class="q">
 <label for="pct" style="margin:0;font:inherit">Pension you pay</label><b id="pv"></b></div><input type="range" id="pct" min="0" max="40" step="1">
 <div class="tk"><span>0%</span><span>20%</span><span>40%</span></div>
-<small class="pnote">The share of your pay that goes into your pension. Leave it at 0% if you don't pay in.</small>
+<small class="pnote">Leave at 0% if you don't pay in.</small>
 <div id="pmore" hidden>
 <label>When is it taken from your pay?<select id="ptype"><option value="netpay">Not sure</option><option value="sacrifice">Before tax and National Insurance</option><option value="netpay2">Before tax only</option><option value="relief">After tax</option></select></label><small id="ptn2"></small>
-<label class="ck"><input type="checkbox" id="part"><span>My employer only counts part of my pay<small>Only pay between £6,240 and £50,270. Tick this only if your pension letter says so.</small></span></label>
+<label class="ck"><input type="checkbox" id="part"><span>My employer only counts part of my pay<small>Pay from £6,240 to £50,270. Tick only if your pension letter says so.</small></span></label>
 <label>Your employer adds, % (optional)<input id="emp" inputmode="decimal" autocomplete="off" placeholder="e.g. 3"></label><small id="pin"></small></div></div>
 <details class="ex" name="ex"><summary>Student loan<span id="s-loan"></span></summary>
 <div class="f">
