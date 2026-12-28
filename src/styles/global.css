@@ -1458,3 +1458,11 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
 .wk small { display: block; font-size: 13.5px; color: var(--soft); }
 .ln2 .wk .sum { border-top: 1px solid var(--edge); font-weight: 650; }
 .out:has(.wk.on) { align-items: start; }
+
+/* pension help text, and no gap under the result card */
+.f .pnote { margin-top: 6px; }
+#ptn2 { margin: 4px 0 8px; }
+.f .ck small { margin-top: 2px; font-weight: 400; }
+.main { grid-template-rows: auto auto; align-content: start; }
+.f .ck:has(small) { align-items: flex-start; }
+.f .ck:has(small) input { margin-top: 1px; }

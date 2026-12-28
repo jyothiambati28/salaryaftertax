@@ -3,7 +3,7 @@ import { RATES } from '../lib/rates.js';
 import { working } from '../lib/views.js';
 
 const $ = (i) => document.getElementById(i),
-  G = (n) => (n < -0.5 ? '-' : '') + '£' + Math.abs(Math.round(n)).toLocaleString('en-GB'),
+  G = (n) => (n < -0.5 ? '-' : '') + '£' + Math.round(Math.abs(n)).toLocaleString('en-GB'),
   num = (s) => {
     const t = String(s).replace(/[£,\s%]/g, '');
     return /^\d*\.?\d+$/.test(t) ? +t : NaN;
@@ -80,6 +80,13 @@ $('ln').onclick = (e) => {
   b.setAttribute('aria-expanded', String(on));
   b.querySelector('em').textContent = on ? 'Hide' : 'How?';
   $('w-' + k).classList.toggle('on', on);
+};
+// Plain words for each way a pension can be taken.
+const PTYPE = {
+  netpay: "We'll use the most common type: taken before income tax. Your payslip or HR team can tell you.",
+  sacrifice: 'Salary sacrifice. Your pay is lowered first, so you pay less income tax and National Insurance.',
+  netpay2: 'Net pay. Taken before income tax, so you pay less tax, but National Insurance is the same.',
+  relief: 'Relief at source. Taken after tax, then your pension provider adds 20% back into your pension.',
 };
 const type = () => $('ptype').value.replace('2', '');
 const opts = () => {
@@ -287,7 +294,9 @@ function notes(r, o) {
     own = r.contribution,
     add = +$('pct').value ? (own / +$('pct').value) * e : 0;
   $('pin').textContent =
-    `${G((own + add) / 12)} a month goes into your pension` + (add ? `, ${G(add / 12)} of it from your employer.` : '.');
+    `${G((own + add) / 12)} a month goes into your pension` +
+    (add ? `, ${G(add / 12)} of it from your employer. Their part does not change your take-home.` : '.');
+  $('ptn2').textContent = PTYPE[$('ptype').value];
   $('barv').textContent = net ? `needs ${G(base)} a year` : `${G(r.net / per)} ${EACH[per]}`;
 }
 function slipBars(r) {
