@@ -1426,12 +1426,13 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
 .tip { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .tip li { background: var(--tint); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 15px; }
 .tip p { color: var(--soft); margin-top: 3px; }
-.gl { grid-template-columns: repeat(4, 1fr); }
+.fq { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+.fq details:nth-child(odd) { border-right: 1px solid var(--line); }
 .lks { margin-left: auto; display: flex; gap: 14px; }
 .bar { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: none; justify-content: space-between; align-items: center; padding: 12px 18px; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -4px 14px #0000001a; }
 .bar b { font-size: 20px; color: var(--go); font-variant-numeric: tabular-nums; }
 @media (max-width: 1000px) { .bar { display: flex; } }
-@media (max-width: 760px) { .gl { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .fq { grid-template-columns: minmax(0, 1fr); } .fq details:nth-child(odd) { border-right: 0; } }
 @media (max-width: 560px) {
   .lks { margin: 0; }
   #pt button { flex: 1 1 auto; padding: 0 6px; font-size: 13px; }

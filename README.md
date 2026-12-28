@@ -24,6 +24,6 @@ Every push to `main` goes live on Vercel by itself. The tax tests run first, and
 
 ## Before launch
 
-- Check `rates.js` and the tax code advice on GOV.UK. The 2027/28 figures are provisional.
+- 2026/27 income tax, National Insurance, Scottish tax, student loan, pension and Blind Person's Allowance figures in `rates.js` were checked on GOV.UK on 28 December 2026. The 2027/28 figures are provisional.
 - Add a contact email and a sitemap.
 - In `src/layouts/Layout.astro`, set `live = true`. Until then search engines are told not to list the site.

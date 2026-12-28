@@ -1,19 +1,25 @@
 ---
 import { pounds as G, pay as C } from '../lib/views.js';
-// Chosen from UK Google autocomplete, December 2026.
-const e=C(50000),bonus=C(37000).net-C(35000).net,Q=[
+// Chosen from UK Google autocomplete, December 2026. Facts checked on GOV.UK.
+const u=C(35000),share=Math.round((u.tax+u.ni)/350),bonus=C(37000).net-u.net;
+let same=20000;while(C(same,{region:'scotland'}).net>=C(same).net)same+=100;
+const Q=[
 ['Why is my take-home pay lower this month?','Check your tax code first','Compare the tax code, pension and student loan lines with last month. A new code, a higher pension or a one-off bonus last month are common reasons. Then use Check your payslip above.'],
+['Why is my pay lower than this calculator says?','It shows an even month','This page splits the year into equal months. Your payroll works from what you have been paid so far. A different tax code, pension type or student loan plan also changes the result, so set them here to match yours.'],
 ['Why is my take-home pay less after a raise?','The raise is rarely the cause','A higher tax rate only applies to the part of your pay above the limit, not to all of it. Look for a new tax code, a bigger pension payment or a student loan that has started.'],
-['Is a bonus taxed more than salary?','No, same rates',`It sits on top of your pay, so none of it is tax-free. On £35,000, a £2,000 bonus leaves you about ${G(bonus)}. Overtime works the same way.`],
-['Why am I on an emergency tax code?','HMRC is missing some details','This often happens when you start a job without a P45. The code ends in M1, W1 or X. It is normally fixed once HMRC sends your employer the right code.'],
-['Why is my tax code not 1257L?','Something changes your tax-free pay','Common reasons are a second job, a company car or other taxed benefit, tax owed from before, or Marriage Allowance. Type your own code in the calculator to see the effect.'],
-['How much is £50,000 after tax?',`${G(e.net/12)} a month`,`That is ${G(e.net)} a year in England, Wales or Northern Ireland. Income tax takes ${G(e.tax)} and National Insurance takes ${G(e.ni)}, with the standard code and no pension.`],
-['I have two jobs. What do I enter?','One job at a time','Enter your main job first. Then start again with the second job and its own tax code, which is often BR.'],
-['Is my pay saved anywhere?','No','The sums run in your browser. Close the tab and your figures are gone. If you use Copy link, the link holds your figures.']];
+['What percentage of my salary goes on tax?',`About ${share}% on £35,000`,`That is income tax and National Insurance together, with the standard code. The share is smaller on lower pay, because the first £12,570 is tax-free, and larger on higher pay.`],
+['Are bonuses and overtime taxed more?','No, same rates',`They sit on top of your pay, so none of the extra is tax-free. On £35,000, a £2,000 bonus leaves you about ${G(bonus)}.`],
+['When do I start paying 40% tax?','Above £50,270 a year','Only the part above £50,270 is taxed at 40%. In Scotland the rate is 42% and starts above £43,662. Paying into a pension can bring your taxed pay below the limit.'],
+['How long does an emergency tax code last?','Up to 35 days in a new job','HMRC normally sends a new code within 35 days of your start date. Give your new employer your P45 to help. If you have not paid enough tax, the emergency code can stay on until you have.'],
+['Why is my tax code not 1257L?','Something changes your tax-free pay','Common reasons are a second job, a benefit such as medical insurance, or Marriage Allowance. Type your own code in the calculator to see the effect.'],
+['How much tax do I pay on a second job?','Often 20% of all of it','Your tax-free pay is normally used by your main job, so the second often has code BR. National Insurance is worked out separately, on pay above £1,048 a month in that job. Enter one job at a time here.'],
+['Is a student loan taken before or after tax?','It is based on pay before tax','You repay 9% of your pay above the limit for your plan, or 6% for a postgraduate loan. Repaying does not lower your income tax.'],
+['Does salary sacrifice change my take-home pay?','Yes, by less than you put in','Your pay goes down before tax and National Insurance are worked out, so you pay less of both. Try it in the pension card above.'],
+['Is income tax higher in Scotland?',`Yes, above about ${G(Math.round(same/500)*500)}`,`Below that you pay slightly less than in the rest of the UK. Above it you pay more. National Insurance is the same everywhere.`]];
 const html = Q.map(([q,s,a])=>`<details class="rw faq"><summary><span><b>${q}</b><small>${s}</small></span></summary><div class="a">${a}</div></details>`).join('');
 ---
 <div class="c" id="faq">
 <div class="hd"><span class="ic">
 <svg viewBox="0 0 20 20"><path d="M7 7.500a3 3 0 1 1 4 2.800c-.7.300-1 .8-1 1.700M10 15.500v.1"/></svg></span>
 <h2>Salary after tax questions</h2><span class="chip">{Q.length}</span></div>
-<div set:html={html}></div></div>
+<div class="fq" set:html={html}></div></div>
