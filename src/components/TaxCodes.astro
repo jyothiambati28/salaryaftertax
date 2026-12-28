@@ -1,9 +1,11 @@
 ---
 import { pounds as G, pay as C } from '../lib/views.js';
 const monthly = (g, x) => G(C(g, x).net / 12);
-const K=[['1257L','Normal','ok','The usual code. Your first £12,570 is tax-free.','1257L'],['BR','Second job','warn','No tax-free pay here. All of it is taxed at 20%.','BR'],['0T','No tax-free pay','warn','All your pay is taxed, at 20%, 40% and 45% as it rises.','0T'],['K100','Extra tax','bad','Adds to the pay you are taxed on, often for a company car or old tax.','K100'],['M1 W1 X','Emergency','warn','Each payday is taxed alone. Earlier months are ignored until it is fixed.','']];
-const html = K.map(([c,h,k,p,g])=>`<div class="c cd"><div class="tag">${c}</div><span class="chip ${k}">${h}</span><p>${p}</p>${g?`<p>£35,000 gives <b>${monthly(35000,{code:g})}</b> a month in 2026/27.</p><button class="lk" type="button" data-c="${g}">Try ${g} ↑</button>`:'<p>These letters come after a code, like <b>1257L M1</b>.</p>'}</div>`).join('');
+const K=[['1257L','Normal','ok','The usual code. Your first £12,570 is tax-free.','1257L'],['BR','Second job','warn','No tax-free pay here. All of it is taxed at 20%.','BR'],['0T','No tax-free pay','warn','All your pay is taxed, at 20%, 40% and 45% as it rises.','0T'],['K100','Extra tax','bad','Adds to the pay you are taxed on, often for a company car or old tax.','K100'],['M1, W1 or X','Emergency code','warn','Each payday is taxed alone. Earlier months are ignored until it is fixed.','']];
+const html = K.map(([c,h,k,p,g])=>`<details class="rw faq"><summary><span><b>${c}</b><small>${h}</small></span></summary><div class="a"><p>${p}</p>${g?`<p>£35,000 gives <b>${monthly(35000,{code:g})}</b> a month.</p><button class="lk" type="button" data-c="${g}">Try ${g} in the calculator ↑</button>`:'<p>They come after a code, like <b>1257L M1</b>. HMRC usually fixes it within 35 days.</p>'}</div></details>`).join('');
 ---
-<section class="gap" id="codes">
-<h2 class="st">What does your tax code mean?</h2>
-<div class="five" set:html={html}></div></section>
+<section class="c" id="codes">
+<div class="hd"><span class="ic">
+<svg viewBox="0 0 20 20"><path d="M3 6h14v10H3zM6 10h4M6 13h7"/></svg></span>
+<h2>What your tax code means</h2></div>
+<div set:html={html}></div></section>

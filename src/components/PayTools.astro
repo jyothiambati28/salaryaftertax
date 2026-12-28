@@ -1,0 +1,44 @@
+<section class="c" id="more">
+<div class="hd"><span class="ic">
+<svg viewBox="0 0 20 20"><path d="M4 2h8v11M4 2v15h5M7 6h3M7 9h3M10 15l2.500 2.500L17 12"/></svg></span>
+<h2>More ways to check your pay</h2></div>
+<div class="tabs" role="tablist" aria-label="Tools">
+<button type="button" role="tab" id="t-check" aria-controls="check" aria-selected="true">Check payslip</button>
+<button type="button" role="tab" id="t-raise" aria-controls="raise" aria-selected="false" tabindex="-1">Raise</button>
+<button type="button" role="tab" id="t-offer" aria-controls="offer" aria-selected="false" tabindex="-1">Job offer</button>
+<button type="button" role="tab" id="t-pension" aria-controls="pension" aria-selected="false" tabindex="-1">Pension</button></div>
+
+<div class="pane" id="check" role="tabpanel" aria-labelledby="t-check">
+<p class="soft">Type the take-home on your payslip. <span class="chip" id="ckc">Not checked</span></p>
+<form class="in2" id="ckf" novalidate>
+<label>How often are you paid?<select id="sp"><option value="12">Every month</option><option value="13">Every 4 weeks</option><option value="52">Every week</option></select></label>
+<label>Take-home on payslip, £<input id="sn" inputmode="decimal" autocomplete="off" placeholder="e.g. 2,150"></label>
+<button class="cta">Check payslip</button></form>
+<details class="more"><summary>Add income tax from your payslip<svg class="ar" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
+<label class="lb">Income tax, £ (optional)<input id="stx" inputmode="decimal" autocomplete="off" placeholder="e.g. 374"></label></details>
+<p class="er" id="cke" role="alert"></p>
+<div class="cmp" id="ckb"></div>
+<div id="cko" aria-live="polite"></div></div>
+
+<div class="pane" id="raise" role="tabpanel" aria-labelledby="t-raise" hidden>
+<div class="seg" id="rg" aria-label="Size of the raise"></div>
+<div class="hero"><span class="big" id="rk"></span><p id="rt"></p></div>
+<p class="note" id="rw" hidden>Between £100,000 and £125,140 you keep less, because your tax-free pay shrinks.</p>
+<p class="soft" id="rs"></p></div>
+
+<div class="pane" id="offer" role="tabpanel" aria-labelledby="t-offer" hidden>
+<label class="lb">Offer salary, £ a year<input id="os" inputmode="decimal" autocomplete="off" value="42,000"></label>
+<p class="vd" id="ofv" aria-live="polite"></p>
+<div class="cmp" id="ofb"></div>
+<details class="more"><summary>Add pension or travel<svg class="ar" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
+<div class="in2b"><label class="lb">Offer pension %<input id="op" inputmode="decimal" autocomplete="off" placeholder="Same"></label>
+<label class="lb">Extra travel, £ a month<input id="ov" inputmode="decimal" autocomplete="off" placeholder="0"></label></div></details>
+<p class="soft"><span class="chip" id="ofc">Example</span></p></div>
+
+<div class="pane" id="pension" role="tabpanel" aria-labelledby="t-pension" hidden>
+<div class="seg" id="pg" aria-label="Pension you pay"></div>
+<div class="two3"><div class="hero"><div><small>Goes into your pension</small><p class="big" id="pgi"></p><small>a month</small></div></div>
+<div class="hero"><div><small>Costs you</small><p class="big" id="pgc"></p><small>a month</small></div></div></div>
+<p class="soft" id="pgt"></p>
+<button type="button" class="lk" id="puse"></button></div>
+</section>

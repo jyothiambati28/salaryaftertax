@@ -3,11 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Settings from '../components/Settings.astro';
 import Calculator from '../components/Calculator.astro';
-import PayslipCheck from '../components/PayslipCheck.astro';
-import Raise from '../components/Raise.astro';
-import JobOffer from '../components/JobOffer.astro';
-import PensionPlanner from '../components/PensionPlanner.astro';
-import Tips from '../components/Tips.astro';
+import PayTools from '../components/PayTools.astro';
 import TaxNumbers from '../components/TaxNumbers.astro';
 import PayTable from '../components/PayTable.astro';
 import TaxCodes from '../components/TaxCodes.astro';
@@ -24,20 +20,10 @@ import Footer from '../components/Footer.astro';
 <div class="top" id="calc"><Calculator />
 <Settings /></div>
 <p class="soft" id="warn" style="font-size:14px;margin-top:8px" hidden></p>
-<section class="two2">
-<PayslipCheck />
-<Raise />
-</section>
-<section class="two2">
-<JobOffer />
-<PensionPlanner />
-</section>
-<section><Tips /></section>
-<TaxNumbers />
-<PayTable />
-<TaxCodes />
-<section><PayslipProblems /></section>
-<section><Questions /></section>
+<PayTools />
+<div class="two2"><TaxNumbers /><PayTable /></div>
+<div class="two2"><TaxCodes /><PayslipProblems /></div>
+<Questions />
 <FixSteps />
 </div></div>
 <div class="bar" id="bar" aria-hidden="true" hidden><span>Take-home</span><b id="barv"></b></div>

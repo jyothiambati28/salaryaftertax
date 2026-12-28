@@ -3,8 +3,8 @@ import { tableRows } from '../lib/views.js';
 ---
 <section class="c" id="table">
 <div class="hd"><span class="ic">
-<svg viewBox="0 0 20 20"><path d="M3 4h14v12H3zM3 8h14M9 8v8"/></svg></span>
-<h2>Take-home pay for common salaries</h2>
-<div class="seg" id="tp" aria-label="Show pay per"></div></div>
-<div class="scroll"><table class="pt"><thead><tr><th>Before tax</th><th>Where it goes</th><th>England, Wales, NI</th><th>Scotland</th></tr></thead><tbody id="tb" set:html={tableRows(12, null)}></tbody></table></div>
-<div class="bd lg"><span><i class="f-net"></i>You keep</span><span><i class="f-tax"></i>Income tax</span><span><i class="f-ni"></i>National Insurance</span><span>2026/27, standard tax code, no pension or student loan.</span></div></section>
+<svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></svg></span>
+<h2>Take-home for common salaries</h2></div>
+<div class="bd"><div class="seg" id="tp" aria-label="Show pay per"></div>
+<table class="pt"><thead><tr><th>Salary</th><th>England, Wales, NI</th><th>Scotland</th></tr></thead><tbody id="tb" set:html={tableRows(12, null)}></tbody></table>
+<p class="soft sm">Standard tax code, no pension or student loan.</p></div></section>

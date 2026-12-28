@@ -437,7 +437,8 @@ const to = (id) =>
     block: 'start',
   });
 const slip = () => {
-  to('check');
+  $('t-check').click();
+  to('more');
   $('sn').focus({ preventScroll: true });
 };
 export function tryCode(c) {

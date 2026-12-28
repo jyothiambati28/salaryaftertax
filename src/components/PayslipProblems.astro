@@ -6,10 +6,10 @@ const R=[['Too much income tax','Often the wrong tax code',bars([10,10,10,26,26,
 ['First payslip has little tax','You started part way through the year',bars([3,20,20,20,20,20],0),'ok','Usually normal','Your tax-free pay builds up from April. If you had not used it, your first payslips can have little or no tax.'],
 ['Student loan taken in one big month','It is worked out each payday','<path d="M2 14H90" stroke="var(--loan)" stroke-width="2" stroke-dasharray="4 3"/>'+bars([12,12,27,12,12,12],2),'warn','May claim back','You repay when one payday goes over the limit, even if your year stays under it. If your yearly pay is below the limit, you can ask the Student Loans Company for that money back.'],
 ['Second job has no tax-free pay','Your main job is using it','<rect x="6" y="6" width="34" height="24" rx="4" fill="var(--go-soft)" stroke="var(--pension)"/><rect x="50" y="6" width="34" height="24" rx="4" fill="var(--card)" stroke="var(--bar)"/><path d="M16 18l5 5 9-10" stroke="var(--pension)" stroke-width="2.500" fill="none"/><path d="M61 18h12" stroke="var(--soft)" stroke-width="2.500"/>','ok','Usually normal','Tax-free pay normally goes to one job. The other often has code BR. If your main job pays under £12,570, you can ask HMRC to split it.']];
-const html = R.map(([t,c,s,k,h,a])=>`<details class="rw"><summary><span><b>${t}</b><small>${c}</small></span><svg viewBox="0 0 92 34" aria-hidden="true">${s}</svg><span class="chip ${k}">${h}</span></summary><div class="a">${a}</div></details>`).join('');
+const html = R.map(([t,c,s,k,h,a])=>`<details class="rw faq"><summary><span><b>${t}</b><small>${h}</small></span></summary><div class="a">${a.replace(/ The four steps at the end of this page show how to fix it\./,' See the steps to fix it below.')}</div></details>`).join('');
 ---
-<div class="c" id="wrong">
+<section class="c" id="wrong">
 <div class="hd"><span class="ic">
-<svg viewBox="0 0 20 20"><path d="M5 2h10v16l-2.500-1.500L10 18l-2.500-1.500L5 18zM8 7h4M8 11h4"/></svg></span>
-<h2>Common payslip problems</h2><span class="chip">6 problems</span></div>
-<div set:html={html}></div></div>
+<svg viewBox="0 0 20 20"><path d="M10 3l8 14H2zM10 8v4M10 14.500v.500"/></svg></span>
+<h2>Payslip looks wrong?</h2></div>
+<div set:html={html}></div></section>

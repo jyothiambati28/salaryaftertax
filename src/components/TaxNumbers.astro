@@ -1,9 +1,14 @@
 ---
-import { scales } from '../lib/views.js';
+import { bandBar } from '../lib/views.js';
 ---
 <section class="c" id="numbers">
 <div class="hd"><span class="ic">
-<svg viewBox="0 0 20 20"><path d="M3 6h14M3 14h14M7 4v4M13 12v4"/></svg></span>
-<h2>UK tax rates and limits</h2><span class="chip">2026/27</span></div>
+<svg viewBox="0 0 20 20"><path d="M3 15h14M5 15V9M10 15V5M15 15v-8"/></svg></span>
+<h2>Income tax rates 2026/27</h2></div>
 <div class="bd">
-<div class="three" id="sc" set:html={scales(null)}></div></div></section>
+<div class="seg" id="bg" aria-label="Where you live"></div>
+<div id="bb" set:html={bandBar('uk', null)}></div>
+<details class="rw faq"><summary><span><b>All income tax bands</b></span></summary><div class="a" id="bl"></div></details>
+<details class="rw faq"><summary><span><b>National Insurance</b><small>8%, then 2% above £50,270</small></span></summary><div class="a">Nothing on the first £12,570. Then 8% up to £50,270, and 2% above it. The same everywhere in the UK.</div></details>
+<details class="rw faq"><summary><span><b>Student loan</b><small>9% above your plan limit</small></span></summary><div class="a">Plan 1 £26,900, Plan 2 £29,385, Plan 4 £33,795, Plan 5 £25,000. Postgraduate: 6% above £21,000.</div></details>
+<details class="rw faq"><summary><span><b>Pay above £100,000</b><small>Tax-free pay shrinks</small></span></summary><div class="a">You lose £1 of tax-free pay for every £2 above £100,000. It is gone at £125,140.</div></details></div></section>
