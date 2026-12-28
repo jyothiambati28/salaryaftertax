@@ -39,6 +39,9 @@ const seg = (el, a, val, cb) => {
       }),
   );
 };
+const EACH = { 12: 'a month', 13: 'every 4 weeks', 52: 'a week', 1: 'a year' };
+// Paydays a year on the payslip being checked.
+const paydays = () => +$('sp').value;
 const hrs = () => {
     const h = n0('hrs');
     return h > 0 && h <= 100 ? h : 37.5;
@@ -112,6 +115,7 @@ function clearSlip() {
 function read() {
   const v = num($('pay').value),
     y = Calc.toYearly(v, $('per').value, hrs());
+  $('eq').textContent = '';
   if (!(y >= 0)) {
     return fail($('pay').value.trim() ? 'Use numbers only, like 35,000.' : 'Enter your pay to see your take-home.');
   }
@@ -121,6 +125,7 @@ function read() {
   valid = true;
   $('out').classList.remove('stale');
   $('er').textContent = '';
+  if ($('per').value !== 'year') $('eq').textContent = `${$('per').value === 'fourweek' ? '13 paydays a year, so that' : 'That'} is ${G(y)} a year.`;
   if (net) target = y;
   else base = y;
   return true;
@@ -155,6 +160,7 @@ function draw() {
     $('show'),
     [
       [12, 'Month'],
+      ...(per === 13 || $('per').value === 'fourweek' ? [[13, '4 weeks']] : []),
       [52, 'Week'],
       [1, 'Year'],
     ],
@@ -196,7 +202,7 @@ function draw() {
       })
       .join('');
   $('kp').textContent = r.gross ? Math.round(r.kept * 100) + 'p' : '–';
-  const w = { 12: 'a month', 52: 'a week', 1: 'a year' }[per];
+  const w = EACH[per];
   $('thl').textContent = net
     ? 'Pay you need before tax, a year'
     : 'Take-home pay ' + w + (extra() ? ', on average' : '');
@@ -250,12 +256,12 @@ function notes(r, o) {
     add = +$('pct').value ? (own / +$('pct').value) * e : 0;
   $('pin').textContent =
     `${G((own + add) / 12)} a month goes into your pension` + (add ? `, ${G(add / 12)} of it from your employer.` : '.');
-  $('barv').textContent = net ? `needs ${G(base)} a year` : `${G(r.net / per)} ${{ 12: 'a month', 52: 'a week', 1: 'a year' }[per]}`;
+  $('barv').textContent = net ? `needs ${G(base)} a year` : `${G(r.net / per)} ${EACH[per]}`;
 }
 function slipBars(r) {
   const v = num($('sn').value);
   bars($('ckb'), [
-    ['This page', r.net / 12, 'var(--net)'],
+    ['This page', r.net / paydays(), 'var(--net)'],
     ['Your payslip', v > 0 ? v : null, 'var(--bar)'],
   ]);
 }
@@ -329,8 +335,11 @@ $('ckf').onsubmit = (e) => {
   }
   const r = run(),
     o = { ...Calc.DEFAULTS, ...opts(), gross: r.gross },
-    c = Calc.checkPayslip({ net: v, tax: tx ? t : null, ni: null, pension: null }, o),
-    d = v - r.net / 12;
+    c = Calc.checkPayslip(
+      { net: (v * paydays()) / 12, tax: tx ? (t * paydays()) / 12 : null, ni: null, pension: null },
+      o,
+    ),
+    d = v - r.net / paydays();
   slipBars(r);
   $('ckc').textContent = c.matched ? 'Matches' : 'Differs';
   $('ckc').className = 'chip ' + (c.matched ? 'ok' : 'warn');
@@ -423,6 +432,11 @@ function openLink() {
   if (p.get('region') === 'scotland') region = 'scotland';
   mode(p.get('net') === '1');
   touched = true;
+  const f = { fourweek: 13, week: 52 }[$('per').value];
+  if (f) {
+    per = f;
+    $('sp').value = f;
+  }
   read();
 }
 $('copy').onclick = async () => {
@@ -460,12 +474,20 @@ $('pay').onblur = () => {
 $('per').onchange = () => {
   touched = true;
   if ($('per').value === 'hour') $('oth').open = true;
+  // Show the result and check the payslip for the same payday.
+  const p = { month: 12, fourweek: 13, week: 52 }[$('per').value];
+  if (p) {
+    per = p;
+    $('sp').value = p;
+  } else if (per === 13) per = 12;
   if (read()) draw();
 };
 $('rng').oninput = () => {
   touched = true;
   base = +$('rng').value;
   $('per').value = 'year';
+  $('eq').textContent = '';
+  if (per === 13) per = 12;
   $('pay').value = base.toLocaleString('en-GB');
   valid = true;
   $('out').classList.remove('stale');
@@ -490,7 +512,7 @@ for (const i of ['os', 'op', 'ov'])
     offer(run());
   };
 // A new number needs a new check, so the old answer goes.
-for (const i of ['sn', 'stx'])
+for (const i of ['sn', 'stx', 'sp'])
   $(i).oninput = () => {
     $('cke').textContent = '';
     slipBars(run());
@@ -506,6 +528,7 @@ $('flip').onclick = () => {
   const r = run();
   mode(!net);
   $('per').value = net ? 'month' : 'year';
+  per = 12;
   $('pay').value = Math.round(net ? r.net / 12 : base).toLocaleString('en-GB');
   read();
   draw();
@@ -518,6 +541,8 @@ $('reset').onclick = () => {
   touched = offered = false;
   $('pay').value = '35,000';
   $('per').value = 'year';
+  $('sp').value = '12';
+  $('eq').textContent = '';
   $('year').value = '2026/27';
   for (const i of ['bonus', 'ot', 'code', 'ben', 'ded', 'sn', 'stx', 'op', 'ov', 'emp']) $(i).value = '';
   $('os').value = '42,000';

@@ -11,9 +11,10 @@ const example = pay(35000);
 <label for="pay" id="payl">Salary before tax</label>
 <button type="button" class="txt" id="flip">I know my take-home</button></div>
 <div class="box"><b>£</b><input id="pay" inputmode="decimal" autocomplete="off" value="35,000">
-<select id="per" aria-label="Paid per"><option value="year">a year</option><option value="month">a month</option><option value="fourweek">4 weeks</option><option value="week">a week</option><option value="day">a day</option><option value="hour">an hour</option></select></div>
+<select id="per" aria-label="Paid per"><option value="year">a year</option><option value="month">a month</option><option value="fourweek">4-weekly</option><option value="week">a week</option><option value="day">a day</option><option value="hour">an hour</option></select></div>
 <div id="sl"><input type="range" id="rng" min="0" max="150000" step="500" aria-label="Salary a year">
 <div class="tk"><span>£0</span><span>£50k</span><span>£100k</span><span>£150k</span></div></div>
+<p class="eq" id="eq" aria-live="polite"></p>
 <p class="er" id="er" role="alert"></p></div></div>
 <div class="c res">
 <div class="hd"><span class="ic">

@@ -1446,3 +1446,10 @@ footer.end small { display: block; margin-top: 10px; font-size: 14px; }
   .c { break-inside: avoid; margin-bottom: 12px; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* yearly amount under the pay box, and the payday menu */
+.eq { grid-column: 1 / -1; margin: 6px 0 0; font-size: 14px; color: var(--soft); }
+.eq:empty { display: none; }
+#ckf { grid-template-columns: 1fr 1fr; }
+#ckf label:first-child, #ckf .cta { grid-column: 1 / -1; }
+#sp { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 9px; background: var(--card); font-size: 16px; }
